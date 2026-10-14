@@ -19,7 +19,8 @@ function KpiDetail({ kpi, links, sols, meas, cats }) {
   const [linkSol, setLinkSol] = useState("");
   const sname = Object.fromEntries(sols.map((s) => [s.id, s.name]));
   const myLinks = links.filter((l) => l.kpi_id === kpi.id);
-  const attributed = myLinks.reduce((a, l) => a + (Number(l.attribution_pct) || 0), 0);
+  const measured = myLinks.filter((l) => l.current !== null && l.current !== undefined && l.current !== "");
+  const attributed = measured.reduce((a, l) => a + (Number(l.attribution_pct) || 0), 0);
   const myMeas = meas.filter((m) => m.kpi_id === kpi.id).sort((a, b) => (a.date > b.date ? 1 : -1));
   const series = [...new Set(myMeas.map((m) => m.solution_id || "_"))];
   const chart = Object.values(myMeas.reduce((acc, m) => { (acc[m.date] ||= { date: m.date })[m.solution_id || "_"] = m.value; return acc; }, {}));
@@ -40,7 +41,7 @@ function KpiDetail({ kpi, links, sols, meas, cats }) {
           <div className="flex gap-2"><Select value={linkSol} onValueChange={setLinkSol}><SelectTrigger className="h-9 w-56 text-xs" data-testid="kpi-link-solution-select"><SelectValue placeholder="Link to solution…" /></SelectTrigger>
             <SelectContent>{sols.filter((s) => !myLinks.some((l) => l.solution_id === s.id)).map((s) => <SelectItem key={s.id} value={s.id}>{s.code} · {s.name}</SelectItem>)}</SelectContent></Select>
             <Button size="sm" disabled={!linkSol} onClick={link} className="bg-[#FF5A00] hover:bg-[#E04F00] text-white" data-testid="kpi-link-solution-button">Link</Button></div>} />
-        {attributed > 100 && <div className="flex items-center gap-2 text-sm text-amber-500 border border-amber-500/30 bg-amber-500/10 rounded-lg px-3 py-2 mb-4" data-testid="double-count-warning"><AlertTriangle className="h-4 w-4" />Total attribution is {attributed}% — the same improvement is being double counted. Adjust shares to total 100%.</div>}
+        {attributed > 100 && <div className="flex items-center gap-2 text-sm text-amber-500 border border-amber-500/30 bg-amber-500/10 rounded-lg px-3 py-2 mb-4" data-testid="double-count-warning"><AlertTriangle className="h-4 w-4" />Total attribution across solutions with measured values is {attributed}% — the same improvement is being double counted. Adjust shares to total 100%.</div>}
         {!myLinks.length ? <div className="text-sm text-muted-foreground italic">Not linked to any solution.</div> : (
           <table className="w-full text-sm"><thead><tr className="text-left border-b border-border">{["Solution", "Baseline", "Target", "Current", "Attribution %", "Provenance"].map((h) => <th key={h} className="eyebrow py-2 pr-3">{h}</th>)}</tr></thead>
             <tbody>{myLinks.map((l) => (

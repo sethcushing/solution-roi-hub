@@ -1,0 +1,32 @@
+{
+  "summary": "End-to-end testing of Vertiv Solution Value Hub. Backend: 21/21 pytest tests passed covering auth (login/logout/rate-limit via X-Forwarded-For/protected endpoints), seeded data (17 solutions, 102 KPIs, 5 scenarios, config), analytics summary, ROI /api/calc (verified PCC inputs -> 4800 h / $360,000), solution CRUD + workflow transitions + history, generic collections CRUD w/ FK validation, workflow_history read-only guard, backup. Frontend: login with wrong password shows 'Incorrect password', correct pw (vertiv2026) enters app; Executive Overview shows 11 KPI cards (Total 17), chart empty state, distribution switching, featured solutions; Portfolio shows 17 cards + 17 grid rows, search filter works, view toggle; Solution detail /solutions/sol-001 has 7 tabs; Value & ROI page has 5 scenarios and PCC scenario displays '50 users × 2 h × 1/week × 48 wks = 4,800 h · × $75 = $360,000 illustrative annual labor value' matching spec; Intake has 6 steps; KPIs library (102 defs, 101 links); Deployments board with 7 status columns; Opportunities matrix + table; Settings reference lists / lifecycle / financial / data tabs; logout returns to login screen. Dark mode default. Test data created was cleaned up; sol-001 financials restored to {}.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Overview (unauthenticated)", "issues": ["Overview page briefly fires /api/auth/me and /api/analytics/summary which return 401 before redirect to login — surfaces as 2 harmless console errors. Consider gating the fetch on an auth state check to keep console clean."]},
+      {"screen": "KPI Performance - Manual reporting hours", "issues": ["Attribution shows 600% warning as expected when 6 solutions each contribute 100% (seeded default). Behaves per spec, but seeded attribution_pct=100 for every link guarantees warnings for every multi-link KPI — may want seed to pre-balance or set a lower default."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/backend_test.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "(Optional) Suppress 401 console errors on initial Overview load before redirect to /login",
+    "(Optional) Reconsider seeded attribution_pct=100 default on solution_kpis — causes 'Total attribution >100%' warning for any KPI linked to >1 solution (currently 6 KPIs trigger immediately on fresh seed)"
+  ],
+  "critical_code_review_comments": [
+    "server.py middleware uses jwt.decode on empty string when cookie missing — works but relies on PyJWTError catch; consider early return for missing cookie for clarity.",
+    "/api/restore wipes BACKUP collections and re-inserts without transactional safety; if insert_many fails midway, data loss possible. Document risk.",
+    "update_solution strips workflow_state silently; frontend callers must use /transition explicitly. OK but undocumented.",
+    "calc.py: when override_hours is set but hourly_rate 0, labor becomes 0 — acceptable but override_gross_benefit path overrides even when 0 is intentional (because `_f(override_gross_benefit)` truthiness check skips zero override). Minor edge case.",
+    "No pagination on /api/solutions, /api/c/*, /api/backup; find uses to_list(10000). Fine for MVP but worth tracking."
+  ],
+  "updated_files": ["/app/backend/tests/backend_test.py"],
+  "success_rate": {"backend": "100% (21/21)", "frontend": "100% core flows verified"},
+  "test_credentials": "Shared password: vertiv2026 (from /app/memory/test_credentials.md)",
+  "seed_data_creation": "Created temporary TEST_ solution + TEST_ deployment during tests and deleted them. Mutated sol-001 financials inside test and restored to {} in finally block.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend fully covered by /app/backend/tests/backend_test.py (pytest). Rate-limit test uses dynamic fake X-Forwarded-For IP per run to avoid cross-run collisions. Frontend has strong data-testid coverage across pages. Known behavior: /api/auth/me returns 401 if no cookie and Overview surfaces this in console on first load; this is expected flow. Illustrative scenarios never appear in analytics totals (verified by toggling provenance Working Assumption vs Illustrative).",
+  "rca of the issue": "No issues identified requiring RCA."
+}
