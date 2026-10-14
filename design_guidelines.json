@@ -1,0 +1,323 @@
+{
+  "project_name": "Vertiv Solution Value Hub",
+  "app_type": "dashboard / saas_app",
+  "theme_strategy": {
+    "default_mode": "dark",
+    "toggle_supported": true,
+    "persistence_key": "vertiv_hub_theme",
+    "dark_mode": {
+      "bg_root": "#101114",
+      "bg_card": "rgba(27, 29, 33, 0.65)",
+      "bg_card_solid": "#1B1D21",
+      "bg_sidebar": "rgba(16, 17, 20, 0.85)",
+      "border_card": "rgba(255, 255, 255, 0.08)",
+      "border_accent": "rgba(255, 90, 0, 0.3)",
+      "text_primary": "#FFFFFF",
+      "text_secondary": "#9CA3AF",
+      "text_muted": "#6B7280"
+    },
+    "light_mode": {
+      "bg_root": "#F2F3F5",
+      "bg_card": "rgba(255, 255, 255, 0.75)",
+      "bg_card_solid": "#FFFFFF",
+      "bg_sidebar": "rgba(255, 255, 255, 0.9)",
+      "border_card": "rgba(0, 0, 0, 0.08)",
+      "border_accent": "rgba(255, 90, 0, 0.4)",
+      "text_primary": "#101114",
+      "text_secondary": "#4B5563",
+      "text_muted": "#6B7280"
+    }
+  },
+  "color_palette": {
+    "primary_accent": "#FF5A00",
+    "primary_accent_hover": "#E04F00",
+    "primary_accent_glow": "rgba(255, 90, 0, 0.25)",
+    "deep_black": "#101114",
+    "charcoal": "#1B1D21",
+    "dark_gray": "#30343A",
+    "medium_gray": "#747981",
+    "light_gray": "#F2F3F5",
+    "white": "#FFFFFF",
+    "status_colors": {
+      "estimated": {
+        "text": "#38BDF8",
+        "bg": "rgba(56, 189, 248, 0.12)",
+        "border": "rgba(56, 189, 248, 0.3)"
+      },
+      "validated": {
+        "text": "#F59E0B",
+        "bg": "rgba(245, 158, 11, 0.12)",
+        "border": "rgba(245, 158, 11, 0.3)"
+      },
+      "realized": {
+        "text": "#10B981",
+        "bg": "rgba(16, 185, 129, 0.12)",
+        "border": "rgba(16, 185, 129, 0.3)"
+      },
+      "illustrative": {
+        "text": "#A855F7",
+        "bg": "rgba(168, 85, 247, 0.12)",
+        "border": "rgba(168, 85, 247, 0.3)"
+      }
+    },
+    "provenance_badges": {
+      "confirmed": {
+        "label": "Confirmed",
+        "color": "#10B981"
+      },
+      "historical_context": {
+        "label": "Historical Context",
+        "color": "#6366F1"
+      },
+      "working_assumption": {
+        "label": "Working Assumption",
+        "color": "#F59E0B"
+      },
+      "illustrative": {
+        "label": "Illustrative",
+        "color": "#A855F7"
+      },
+      "pending_validation": {
+        "label": "Pending Validation",
+        "color": "#EC4899"
+      }
+    }
+  },
+  "typography": {
+    "font_family_heading": "Outfit, 'Plus Jakarta Sans', system-ui, sans-serif",
+    "font_family_body": "Inter, system-ui, sans-serif",
+    "font_family_mono": "'JetBrains Mono', monospace",
+    "scale": {
+      "hero_title": "text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight",
+      "h1": "text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight",
+      "h2": "text-xl sm:text-2xl font-semibold tracking-tight",
+      "h3": "text-lg font-semibold",
+      "body": "text-sm text-base leading-relaxed",
+      "caption": "text-xs tracking-wider uppercase font-medium"
+    }
+  },
+  "glassmorphism_system": {
+    "glass_card_class": "backdrop-blur-md bg-[#1B1D21]/75 dark:bg-[#1B1D21]/75 dark:border-white/10 border-black/10 rounded-xl shadow-lg hover:border-[#FF5A00]/40 transition-all duration-200",
+    "glass_modal_class": "backdrop-blur-xl bg-[#101114]/90 dark:bg-[#101114]/90 border border-white/10 rounded-2xl shadow-2xl",
+    "glass_header_class": "sticky top-0 z-40 backdrop-blur-md bg-[#101114]/80 dark:bg-[#101114]/80 border-b border-white/10 px-6 py-3"
+  },
+  "layout_architecture": {
+    "sidebar": {
+      "type": "collapsible_left",
+      "width_expanded": "w-64",
+      "width_collapsed": "w-20",
+      "nav_items": [
+        {
+          "id": "overview",
+          "label": "Executive Overview",
+          "icon": "LayoutDashboard"
+        },
+        {
+          "id": "portfolio",
+          "label": "Solution Portfolio",
+          "icon": "Briefcase"
+        },
+        {
+          "id": "intake",
+          "label": "New Solution Intake",
+          "icon": "PlusCircle"
+        },
+        {
+          "id": "roi_intelligence",
+          "label": "Value & ROI Intelligence",
+          "icon": "TrendingUp"
+        },
+        {
+          "id": "kpis",
+          "label": "KPI Performance",
+          "icon": "BarChart3"
+        },
+        {
+          "id": "deployment",
+          "label": "Deployment & Adoption",
+          "icon": "Kanban"
+        },
+        {
+          "id": "scaling",
+          "label": "Opportunities to Scale",
+          "icon": "Grid"
+        },
+        {
+          "id": "settings",
+          "label": "Settings",
+          "icon": "Settings"
+        }
+      ]
+    },
+    "header": {
+      "title": "VERTIV / Solution Value Hub",
+      "actions": [
+        "Global Search",
+        "Presentation Mode Toggle",
+        "Theme Toggle",
+        "Notifications Sonner Trigger",
+        "User Avatar Dropdown"
+      ]
+    }
+  },
+  "key_views_and_features": {
+    "password_protection": {
+      "enabled": true,
+      "default_passcode": "vertiv2026",
+      "features": [
+        "Password Gate Screen with Vertiv Orange accent glow",
+        "Quick 'Demo Unlock' button for testing ease",
+        "Session persistent login state"
+      ]
+    },
+    "executive_overview": {
+      "kpi_cards": [
+        {
+          "title": "Total Portfolio Value Realized",
+          "value": "$42.8M",
+          "trend": "+18.4% YoY",
+          "badge": "Confirmed"
+        },
+        {
+          "title": "Active Scaled Solutions",
+          "value": "28 Solutions",
+          "trend": "12 Global Sites",
+          "badge": "Validated"
+        },
+        {
+          "title": "Avg ROI Payback Period",
+          "value": "8.4 Months",
+          "trend": "-2.1 mo vs target",
+          "badge": "Confirmed"
+        },
+        {
+          "title": "Carbon & Power Reduction",
+          "value": "14.2 GWh Saved",
+          "trend": "equivalent to 9.8k tCO2e",
+          "badge": "Historical Context"
+        }
+      ],
+      "charts": [
+        "Value Realization Waterfall (Estimated vs Validated vs Realized)",
+        "Business Unit Allocation (Thermal, Power, Integrated Solutions, Software)",
+        "ROI Payback Timeline Scatter"
+      ]
+    },
+    "solution_portfolio": {
+      "modes": [
+        "Card Grid View",
+        "Detailed Table View"
+      ],
+      "filters": [
+        "Business Unit",
+        "Value Status (Estimated/Validated/Realized)",
+        "Data Provenance Level",
+        "Risk Category",
+        "Search Keyword"
+      ],
+      "actions": [
+        "Add New Solution",
+        "Export CSV/PDF",
+        "Compare Selected Solutions"
+      ]
+    },
+    "intake_wizard": {
+      "steps": [
+        "1. Core Identification & Ownership",
+        "2. Problem Statement & Value Drivers",
+        "3. Financial & Resource Projections",
+        "4. Risk, Governance & Complexity",
+        "5. Provenance & Validation Commitment"
+      ]
+    },
+    "solution_detail_page": {
+      "tabs": [
+        "Overview & Summary",
+        "Business Case & ROI Engine",
+        "Architecture & Tech Stack",
+        "Key Metrics & KPIs",
+        "Deployment & Scaling Roadmap",
+        "Risk & Governance Audit",
+        "Activity & Evidence Log"
+      ]
+    },
+    "roi_intelligence": {
+      "calculator_sliders": [
+        "Annual Energy Cost Savings ($/yr)",
+        "Uptime Risk Mitigation Value ($)",
+        "Implementation Capex ($)",
+        "Opex Maintenance ($/yr)",
+        "Scalability Multiplier (# of sites)"
+      ],
+      "scenarios": [
+        "Base Case",
+        "Bull Case (+25% adoption)",
+        "Bear Case (-15% efficiency)"
+      ]
+    },
+    "kpi_performance": {
+      "library": [
+        "PUE Efficiency Index",
+        "Cooling Energy Savings (%)",
+        "MTTR Reduction (hrs)",
+        "Battery Life Optimization (%)",
+        "Deployment Velocity (days)"
+      ],
+      "features": [
+        "Target vs Actual gauge",
+        "Sparkline trend graphs",
+        "Provenance audit pill"
+      ]
+    },
+    "deployment_board": {
+      "stages": [
+        "Pipeline Intake",
+        "Proof of Concept / Pilot",
+        "Scaling Phase",
+        "Enterprise Standardized",
+        "Retired / Archived"
+      ]
+    },
+    "scaling_matrix": {
+      "x_axis": "Implementation Effort & Complexity",
+      "y_axis": "Annual Value Impact ($M)",
+      "quadrants": [
+        "Quick Wins (High Impact, Low Effort)",
+        "Strategic Bets (High Impact, High Effort)",
+        "Low Hanging Fruit (Low Impact, Low Effort)",
+        "Re-evaluate (Low Impact, High Effort)"
+      ]
+    },
+    "presentation_mode": {
+      "type": "fullscreen_executive_deck",
+      "features": [
+        "Slide transition animations with Framer Motion",
+        "C-Suite focal points (Big numbers, key charts, strategic takeaways)",
+        "Exit keyboard shortcut Esc or button"
+      ]
+    }
+  },
+  "image_urls": {
+    "server_rack_datacenter": "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?crop=entropy&cs=srgb&fm=jpg&q=85",
+    "datacenter_aisle": "https://images.unsplash.com/photo-1695668548342-c0c1ad479aee?crop=entropy&cs=srgb&fm=jpg&q=85",
+    "cooling_machinery": "https://images.unsplash.com/photo-1513828583688-c52646db42da?crop=entropy&cs=srgb&fm=jpg&q=85",
+    "industrial_plant": "https://images.unsplash.com/photo-1629219857214-02b302d42272?crop=entropy&cs=srgb&fm=jpg&q=85",
+    "executive_avatar_1": "https://images.unsplash.com/photo-1560250097-0b93528c311a?crop=entropy&cs=srgb&fm=jpg&q=85",
+    "executive_avatar_2": "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?crop=entropy&cs=srgb&fm=jpg&q=85"
+  },
+  "testing_and_accessibility": {
+    "data_testid_convention": "kebab-case mandatory on all interactive components (e.g., data-testid='nav-item-overview', data-testid='intake-submit-btn', data-testid='value-status-pill')",
+    "toast_library": "sonner",
+    "accessibility_contrast": "Ensure text over glass background has at least 4.5:1 APCA contrast ratio. Hover states explicitly define background and text color."
+  },
+  "instructions_to_main_agent": [
+    "Build a cohesive React application matching all requirements in the problem statement.",
+    "Store theme preference in state/localStorage (default dark mode).",
+    "Include a password entry screen with passcode 'vertiv2026' and a quick unlock button for convenience.",
+    "Implement all 8 left sidebar views: Executive Overview, Solution Portfolio, New Solution Intake, Value & ROI Intelligence, KPI Performance, Deployment & Adoption, Opportunities to Scale, Settings.",
+    "Include top header with 'VERTIV / Solution Value Hub' brand mark, global search, dark/light toggle, presentation mode trigger, export triggers, and toast notifications via Sonner.",
+    "Add full-screen Presentation Mode overlay with slide navigation for C-suite executive reviews.",
+    "Ensure solution details page has full hero header and all 7 sub-tabs.",
+    "Use strict data-testid attributes on all interactive elements."
+  ]
+}
