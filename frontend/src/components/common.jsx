@@ -33,7 +33,7 @@ export function StatCard({ icon: Icon, label, value, sub, accent, testid, i = 0,
         {Icon && <Icon className={`h-4 w-4 ${accent ? "text-[#FF5A00]" : "text-muted-foreground"}`} />}
       </div>
       <div className="num text-3xl font-semibold mt-3 relative" data-testid={testid && `${testid}-value`}>{value}</div>
-      <div className="flex items-center gap-2 mt-2 relative min-h-[20px]">{badge}{sub && <span className="text-xs text-muted-foreground">{sub}</span>}</div>
+      <div className="flex flex-wrap items-center gap-2 mt-2 relative min-h-[20px]">{badge}{sub && <span className="text-xs text-muted-foreground">{sub}</span>}</div>
     </motion.div>
   );
 }
@@ -51,18 +51,21 @@ const VALUE = {
   Realized: "text-emerald-500 border-emerald-500/30 bg-emerald-500/10",
   Illustrative: "text-fuchsia-400 border-fuchsia-400/30 bg-fuchsia-400/10",
 };
-const pill = "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10.5px] font-medium whitespace-nowrap";
+const pill = "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10.5px] leading-4 font-medium whitespace-nowrap max-w-full min-w-0 shrink-0 overflow-hidden";
+const Txt = ({ children, title }) => <span className="truncate min-w-0" title={typeof title === "string" ? title : undefined}>{children}</span>;
 
-export const ProvenanceBadge = ({ value }) => <span className={`${pill} ${PROV[value] || PROV["Pending Validation"]}`} data-testid="provenance-badge">{value || "Pending Validation"}</span>;
+export const ProvenanceBadge = ({ value }) => <span className={`${pill} ${PROV[value] || PROV["Pending Validation"]}`} data-testid="provenance-badge"><Txt title={value}>{value || "Pending Validation"}</Txt></span>;
 export const ValueBadge = ({ kind }) => <span className={`${pill} ${VALUE[kind]}`}>{kind}</span>;
 
-const STATUS_PHASE = { concept: "bg-slate-400", development: "bg-sky-400", pilot: "bg-violet-400", production: "bg-emerald-500", validation: "bg-amber-500", retired: "bg-zinc-500" };
+const STATUS_PHASE = { concept: "bg-slate-400", development: "bg-sky-400", pilot: "bg-violet-400", production: "bg-emerald-500", validation: "bg-amber-500", retired: "bg-zinc-500", transferred: "bg-indigo-400" };
 export const StatusBadge = ({ status, phase }) => (
   <span className={`${pill} border-border bg-foreground/5 text-foreground/80`} data-testid="status-badge">
-    <span className={`h-1.5 w-1.5 rounded-full ${STATUS_PHASE[phase] || "bg-slate-400"}`} />{status || "No status"}
+    <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${STATUS_PHASE[phase] || "bg-slate-400"}`} /><Txt title={status}>{status || "No status"}</Txt>
   </span>
 );
-export const Chip = ({ children, className = "" }) => <span className={`${pill} border-border text-muted-foreground ${className}`}>{children}</span>;
+export const Chip = ({ children, className = "" }) => <span className={`${pill} border-border text-muted-foreground ${className}`}><Txt title={children}>{children}</Txt></span>;
+const HEALTH = { Green: "bg-emerald-500", Amber: "bg-amber-500", Red: "bg-red-500" };
+export const HealthDot = ({ value }) => <span className={`inline-block h-2.5 w-2.5 rounded-full shrink-0 ${HEALTH[value] || "bg-slate-400"}`} title={value || "Not set"} />;
 
 export const EmptyState = ({ icon: Icon, title, description, action }) => (
   <div className="flex flex-col items-center justify-center text-center py-12 px-6" data-testid="empty-state">

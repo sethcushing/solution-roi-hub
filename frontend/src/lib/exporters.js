@@ -84,7 +84,7 @@ export function exportSolutionPDF(s, { links = [], kpis = [], deployments = [], 
   let y = section(doc, 46, "Overview");
   y = table(doc, y, null, [["Description", s.description || "—"], ["Business problem", s.business_problem || "—"], ["Proposed solution", s.proposed_solution || "—"],
     ["Business value", s.business_value || s.expected_outcomes || "—"], ["Business unit", s.business_unit || "Pending Validation"], ["Function / Region", `${s.business_function || "—"} / ${s.region || "—"}`],
-    ["Business sponsor", s.owners?.business_sponsor || "Pending Confirmation"], ["Solution owner", owner(s) || "Pending Confirmation"], ["Historical context", s.historical_context || "—"]]);
+    ["Business sponsor", s.owners?.business_sponsor || "Pending Confirmation"], ["Solution owner", owner(s) || "Pending Confirmation"], ["Latest progress", s.latest_progress || "—"], ["Next steps", s.next_steps || "—"], ["Historical context", s.historical_context || "—"]]);
   y = section(doc, y, `Financial impact (${f.provenance || "Pending Validation"})`);
   y = table(doc, y, null, c ? [["Annual hours saved", num(c.hours)], ["Gross annual benefit", money(c.gross, false)], ["Net annual benefit", money(c.net, false)],
     ["First-year ROI", c.roi === null ? "—" : `${c.roi.toFixed(0)}%`], ["Payback", c.payback === null ? "—" : `${c.payback.toFixed(1)} months`], ["Three-year value", money(c.threeYear, false)], ["Assumption notes", f.notes || "—"]]

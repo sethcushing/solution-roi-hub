@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+from portfolio_v2 import apply_portfolio_v2, apply_codes_v2
 
 PV = "Pending Validation"
 
@@ -269,6 +270,28 @@ SOLUTIONS = [
       "Reduced planning effort, improved decision-making, and earlier identification of capacity or supply constraints.",
       ["Forecast accuracy", "Demand / supply variance", "Planning cycle time", "Capacity utilization", "Manual planning hours", "Shortage identification lead time"],
       "Reduced planning effort and earlier constraint identification.", function="Supply Chain"),
+    S(18, "BOM Command Center (Current)", "Web Application", "Engineering / Manufacturing Data", "Rollout Planning",
+      "Replace fragmented systems and manual workarounds with clear readiness signals for BOM data.",
+      ["BOM readiness signals", "Consolidated BOM visibility"],
+      "Clear readiness signals in place of fragmented systems and manual workarounds.",
+      ["BOM reconciliation time", "Material readiness", "Manual processing hours"],
+      "Reduced manual workarounds and reconciliation effort.", function="Engineering",
+      short="Replace fragmented systems and manual workarounds with clear readiness signals."),
+    S(19, "Global BOM Command Center (APEX)", "Web Application", "Engineering / Manufacturing Data", "Moved to FORGE",
+      "One human-centric app across ETO Workbench, Item Workbench and the EBOM/MBOM rules engine. Now led by FORGE.",
+      ["ETO Workbench", "Item Workbench", "EBOM/MBOM rules engine"],
+      "A single human-centric experience across engineering BOM tools.",
+      ["BOM creation time", "BOM accuracy", "Manual processing hours"],
+      "Reduced engineering administrative effort.", function="Engineering",
+      systems="ETO Workbench; Item Workbench; EBOM/MBOM rules engine",
+      short="One human-centric app across ETO Workbench, Item Workbench and the EBOM/MBOM rules engine."),
+    S(20, "SOC Review Process: Digital Enablement", "Workflow Automation", "Operations / Process Digitization", "Build Complete",
+      "Digitize and standardize daily, weekly, monthly and quarterly SOC reviews: less manual admin, better operational visibility and consistent reporting across plants.",
+      ["Daily SOC reviews", "Weekly SOC reviews", "Monthly SOC reviews", "Quarterly SOC reviews", "Consistent plant reporting"],
+      "Standardized SOC reviews, reduced admin effort and improved visibility.",
+      ["Meeting preparation time", "Manual reporting hours", "Action completion rate"],
+      "Reduced manual admin for SOC review preparation and reporting.", function="Operations",
+      short="Standardize SOC reviews, cut admin effort and improve visibility."),
 ]
 
 DEPLOYMENTS = [
@@ -381,3 +404,5 @@ async def run_seed(db):
                        "annual_maintenance_cost": 0, "additional_benefits": 0, "growth_pct": 0, "first_year_realization_pct": 100},
             "notes": "Illustrative assumptions for demonstrating the ROI engine. Not a claimed Vertiv result.",
             "created_at": now, "updated_at": now})
+    await apply_portfolio_v2(db, sid, kid)
+    await apply_codes_v2(db, sid)

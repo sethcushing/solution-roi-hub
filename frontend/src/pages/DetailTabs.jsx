@@ -9,6 +9,7 @@ import { DEPLOY_FIELDS, BENEFIT_FIELDS, STAKE_FIELDS, UPDATE_FIELDS } from "@/li
 import { Glass, SectionTitle, ProvenanceBadge, ValueBadge, EmptyState, ProgressBar, Chip } from "@/components/common";
 import { FieldGrid, EditableField } from "@/components/EditableField";
 import CrudDialog from "@/components/CrudDialog";
+import StatusReport from "@/components/StatusReport";
 import RoiCalculator from "@/components/RoiCalculator";
 import KpiLinks from "@/components/KpiLinks";
 import { Button } from "@/components/ui/button";
@@ -36,8 +37,10 @@ const AddBtn = ({ onClick, label, testid }) => <Button size="sm" onClick={onClic
 
 export function OverviewTab({ s, save, cfg }) {
   return (
+    <div className="space-y-6">
+    <StatusReport s={s} save={save} />
     <div className="grid xl:grid-cols-[1.5fr_1fr] gap-6">
-      <Glass className="p-6 space-y-6">
+      <Glass className="p-6 space-y-6 min-w-0">
         <SectionTitle title="The problem & the solution" right={<ProvenanceBadge value={s.provenance?.description} />} />
         <FieldGrid cols={1} data={s} onSave={save} fields={[
           { key: "name", label: "Solution name" }, { key: "short_description", label: "Short description", type: "textarea" }, { key: "description", label: "Detailed description", type: "textarea" },
@@ -48,7 +51,7 @@ export function OverviewTab({ s, save, cfg }) {
           { key: "historical_context", label: "Historical context (requires validation)", type: "textarea" },
         ]} />
       </Glass>
-      <div className="space-y-6">
+      <div className="space-y-6 min-w-0">
         <Glass className="p-6">
           <SectionTitle title="Current progress" />
           <div className="flex items-center gap-3 mb-5"><ProgressBar value={s.progress_pct} /><span className="num text-sm w-12 text-right">{s.progress_pct ?? "—"}%</span></div>
@@ -70,6 +73,7 @@ export function OverviewTab({ s, save, cfg }) {
           ]} />
         </Glass>
       </div>
+    </div>
     </div>
   );
 }

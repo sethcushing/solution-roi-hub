@@ -35,7 +35,7 @@ export function EditableField({ label, value, type = "text", options = [], onSav
     return (
       <div>
         {label && <div className="eyebrow mb-1.5">{label}</div>}
-        <Select value={value || ""} onValueChange={onSave}>
+        <Select value={value || ""} onValueChange={(v) => { if (v && v !== value) onSave(v); }}>
           <SelectTrigger className="h-9 bg-background/40" data-testid={testid}><SelectValue placeholder="Select…" /></SelectTrigger>
           <SelectContent>{options.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
         </Select>

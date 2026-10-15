@@ -16,7 +16,7 @@ import { OverviewTab, KpiTab, FinancialTab, OwnershipTab, DeploymentTab, TechTab
 const TABS = [["overview", "Overview"], ["kpis", "KPIs & Outcomes"], ["financial", "Financial Impact"], ["ownership", "Ownership & Stakeholders"], ["deployment", "Deployment & Adoption"], ["technical", "Technical Architecture"], ["activity", "Activity & Updates"]];
 const ACTIONS = [["save_draft", "Move to Draft"], ["submit", "Submit for Review"], ["approve", "Approve"], ["return", "Return for Clarification"], ["reject", "Reject"], ["activate", "Convert to Active Solution"]];
 
-const Meta = ({ label, children }) => <div><div className="eyebrow text-[10px]">{label}</div><div className="text-sm mt-1 truncate">{children}</div></div>;
+const Meta = ({ label, children }) => <div className="min-w-0"><div className="eyebrow text-[10px]">{label}</div><div className="text-sm mt-1 line-clamp-2 break-words" title={typeof children === "string" ? children : undefined}>{children}</div></div>;
 
 export default function SolutionDetail() {
   const { id } = useParams();
@@ -47,8 +47,8 @@ export default function SolutionDetail() {
       <Glass className="p-6 md:p-8 relative overflow-hidden" data-testid="solution-hero">
         <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#FF5A00]/15 blur-3xl" />
         <div className="relative flex flex-col lg:flex-row gap-6 justify-between">
-          <div className="max-w-3xl">
-            <div className="flex flex-wrap items-center gap-2 mb-3">
+          <div className="max-w-3xl min-w-0">
+            <div className="flex flex-wrap items-center gap-2 mb-3 min-w-0">
               <Chip><span className="mono">{s.code}</span></Chip><Chip>{s.category || "Uncategorized"}</Chip>
               {s.domain && <Chip>{s.domain}</Chip>}{s.ai_enabled && <Chip className="text-[#FF5A00] border-[#FF5A00]/30"><Sparkles className="h-3 w-3" />AI-enabled</Chip>}
               {s.solution_type === "Operating Model" && <Chip>Operating model (not an application)</Chip>}
@@ -68,10 +68,10 @@ export default function SolutionDetail() {
             </div>
           </div>
         </div>
-        <div className="relative grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-5 mt-8 pt-6 border-t border-border/60">
-          <div><div className="eyebrow text-[10px] mb-1">Lifecycle</div>
-            <Select value={s.lifecycle_status || ""} onValueChange={(v) => save("lifecycle_status", v)}>
-              <SelectTrigger className="h-8 w-auto border-0 bg-transparent px-0" data-testid="hero-status-select"><StatusBadge status={s.lifecycle_status} phase={phase[s.lifecycle_status]} /></SelectTrigger>
+        <div className="relative grid grid-cols-2 md:grid-cols-4 2xl:grid-cols-7 gap-5 mt-8 pt-6 border-t border-border/60">
+          <div className="min-w-0"><div className="eyebrow text-[10px] mb-1">Lifecycle</div>
+            <Select value={s.lifecycle_status || ""} onValueChange={(v) => { if (v && v !== s.lifecycle_status) save("lifecycle_status", v); }}>
+              <SelectTrigger className="h-8 w-auto max-w-full border-0 bg-transparent px-0 gap-1 [&>span]:min-w-0" data-testid="hero-status-select"><StatusBadge status={s.lifecycle_status} phase={phase[s.lifecycle_status]} /></SelectTrigger>
               <SelectContent>{(cfg.lifecycle_statuses || []).map((x) => <SelectItem key={x.name} value={x.name}>{x.name}</SelectItem>)}</SelectContent>
             </Select>
           </div>
@@ -80,8 +80,8 @@ export default function SolutionDetail() {
           <Meta label="Solution owner">{owner(s) || <span className="italic text-muted-foreground">Pending</span>}</Meta>
           <Meta label="Launch status">{launch}</Meta>
           <Meta label="Workflow">{s.workflow_state}</Meta>
-          <div><div className="eyebrow text-[10px]">Est. annual value</div>
-            <div className="mt-1 flex items-center gap-2" data-testid="hero-estimated-value">{row?.estimated > 0 ? <><span className="num text-xl font-semibold text-[#FF5A00]">{money(row.estimated)}</span><ValueBadge kind="Estimated" /></> : <ProvenanceBadge value="Pending Validation" />}</div>
+          <div className="min-w-0"><div className="eyebrow text-[10px]">Est. annual value</div>
+            <div className="mt-1 flex flex-wrap items-center gap-2" data-testid="hero-estimated-value">{row?.estimated > 0 ? <><span className="num text-xl font-semibold text-[#FF5A00]">{money(row.estimated)}</span><ValueBadge kind="Estimated" /></> : <ProvenanceBadge value="Pending Validation" />}</div>
           </div>
         </div>
       </Glass>

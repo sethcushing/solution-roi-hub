@@ -32,7 +32,7 @@ function ListEditor({ k, label, items = [] }) {
 function Lifecycle({ items = [] }) {
   const [name, setName] = useState("");
   const [phase, setPhase] = useState("development");
-  const phases = ["concept", "development", "pilot", "production", "validation", "retired"];
+  const phases = ["concept", "development", "pilot", "production", "validation", "transferred", "retired"];
   return (
     <Glass className="p-5" data-testid="config-lifecycle">
       <SectionTitle title="Lifecycle statuses" hint="Phase drives the 'in development' and 'in production' counts" />
