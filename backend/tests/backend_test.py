@@ -65,8 +65,32 @@ class TestSeed:
         r = auth_session.get(f"{API}/solutions")
         assert r.status_code == 200
         sols = r.json()
-        seeded = [s for s in sols if s.get("seeded")]
-        assert len(seeded) == 17, f"expected 17 seeded solutions got {len(seeded)}"
+        # Portfolio v2: exactly 8 solutions
+        assert len(sols) == 8, f"expected 8 solutions got {len(sols)}"
+        codes = sorted(s.get("code") for s in sols)
+        assert codes == [f"SVH-{i:03d}" for i in range(1, 9)], codes
+
+    def test_solution_codes_mapping(self, auth_session):
+        r = auth_session.get(f"{API}/solutions")
+        by_code = {s["code"]: s for s in r.json()}
+        assert "BOM Command Center (Current)" in by_code["SVH-001"]["name"]
+        assert "APEX" in by_code["SVH-002"]["name"]
+        assert "PET" in by_code["SVH-003"]["name"]
+        assert "Program Command Center" in by_code["SVH-004"]["name"]
+        assert by_code["SVH-004"]["id"] == "sol-001"
+        assert "Data Center Installation Tracker" in by_code["SVH-005"]["name"]
+        assert "SOC Review" in by_code["SVH-006"]["name"]
+        assert "Demand & Supply" in by_code["SVH-007"]["name"]
+        assert "Intelligent Intake Engine" in by_code["SVH-008"]["name"]
+        # Featured solutions
+        featured = {s["code"] for s in r.json() if s.get("featured")}
+        assert featured == {"SVH-003", "SVH-004", "SVH-005", "SVH-008"}, featured
+
+    def test_removed_solutions_absent(self, auth_session):
+        r = auth_session.get(f"{API}/solutions")
+        names = " ".join(s.get("name", "") for s in r.json())
+        for banned in ["BOM Grid", "Code Red", "NPDI Portal"]:
+            assert banned not in names, f"found removed solution: {banned}"
 
     def test_sol_001_exists(self, auth_session):
         r = auth_session.get(f"{API}/solutions/sol-001")
@@ -74,6 +98,34 @@ class TestSeed:
         data = r.json()
         assert "Program Command Center" in data.get("name", "")
         assert "_id" not in data
+        # Status report fields (v2)
+        assert data.get("health", {}).get("overall") == "Green"
+        assert len(data.get("milestones", [])) >= 1
+        assert data.get("status_as_of") == "2026-10-16"
+
+    def test_status_report_persistence(self, auth_session):
+        """Verify health/milestones/raid/latest_progress persist via PUT."""
+        r = auth_session.get(f"{API}/solutions/sol-001")
+        orig = r.json()
+        new_milestones = (orig.get("milestones") or []) + [{"name": "TEST_milestone", "status": "Planned", "due": "TBD"}]
+        new_raid = (orig.get("raid") or []) + [{"type": "R", "description": "TEST_risk", "impact": "L", "owner": "QA", "status": "Open"}]
+        try:
+            rp = auth_session.put(f"{API}/solutions/sol-001", json={
+                "health": {"overall": "Amber", "scope": "Green", "schedule": "Green", "budget": "Green", "resource": "Green"},
+                "milestones": new_milestones, "raid": new_raid, "latest_progress": "TEST_progress"
+            })
+            assert rp.status_code == 200
+            r2 = auth_session.get(f"{API}/solutions/sol-001")
+            d = r2.json()
+            assert d["health"]["overall"] == "Amber"
+            assert any(m["name"] == "TEST_milestone" for m in d["milestones"])
+            assert any(x["description"] == "TEST_risk" for x in d["raid"])
+            assert d["latest_progress"] == "TEST_progress"
+        finally:
+            auth_session.put(f"{API}/solutions/sol-001", json={
+                "health": orig.get("health"), "milestones": orig.get("milestones"),
+                "raid": orig.get("raid"), "latest_progress": orig.get("latest_progress")
+            })
 
     def test_kpis_seeded(self, auth_session):
         r = auth_session.get(f"{API}/c/kpis")
@@ -84,7 +136,7 @@ class TestSeed:
         r = auth_session.get(f"{API}/c/scenarios")
         assert r.status_code == 200
         scns = r.json()
-        assert len(scns) == 5
+        assert len(scns) == 3
         assert any(s["id"] == "scn-000" for s in scns)
 
     def test_config(self, auth_session):
@@ -100,7 +152,7 @@ class TestAnalytics:
         r = auth_session.get(f"{API}/analytics/summary")
         assert r.status_code == 200
         d = r.json()
-        assert d["counts"]["total"] == 17
+        assert d["counts"]["total"] == 8
         assert "financial" in d and "rows" in d and "insights" in d and "distribution" in d
 
     def test_calc_pcc(self, auth_session):
@@ -217,4 +269,4 @@ class TestBackup:
         assert r.status_code == 200
         d = r.json()
         assert "data" in d and "solutions" in d["data"]
-        assert len(d["data"]["solutions"]) >= 17
+        assert len(d["data"]["solutions"]) == 8

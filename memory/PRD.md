@@ -13,6 +13,11 @@ User choices: React JSX, PDFs generated in the browser, dark mode by default, pa
 - All 8 navigation areas, the solution detail page (7 tabs, inline editing, autosave), the intake wizard with workflow states and history, the ROI engine (hours, labor value, gross/net, first-year ROI, payback, 3-year value, adoption/overlap, overrides), benefit records with estimated/validated/realized values, exclusion of non-direct value, illustrative scenarios, KPI library with attribution, double-count warning and measurement trends, deployment board and timeline, opportunity matrix, settings, backup and restore, global search, CSV/PDF exports, presentation mode.
 - Testing: iteration_1 had 21/21 backend tests and all core frontend flows passing.
 
+## Update (2026-10-15): portfolio replaced from the RED Initiative Status deck
+- One-time migration `backend/portfolio_v2.py`. It removed the 12 solutions not in the deck. 8 remain, coded SVH-001…008 in deck order: BOM CC, APEX, PET, PCC, DC Tracker, SOC Review, Demand & Supply, IIE. Their sponsors, leads, stages, progress, next steps, milestones, RAID items, Green health, deployments, opportunities and IIE/PET KPI actuals all come from the deck.
+- New "Initiative status" panel on the solution Overview tab: health, progress / next steps, milestones and RAID log, all editable.
+- Pill and badge overflow fixed: content truncates, rows wrap, and containers use min-w-0. Testing (iteration_2) found no overflow at 1920, 768 or 390 px.
+
 ## Backlog
 - P1: Seed real owners, dates and financials once validated
 - P1: Per-KPI attribution balancing helper

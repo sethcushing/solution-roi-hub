@@ -117,7 +117,7 @@ export default function Roi() {
       <div className="grid xl:grid-cols-[1.4fr_1fr] gap-6">
         <Glass className="p-6" data-testid="top-value-solutions">
           <SectionTitle title="Top value-generating solutions" hint="Click to drill into a solution" />
-          {!top.length ? <EmptyState icon={Coins} title="No financial values captured yet" description="All 17 seeded solutions are Pending Validation. Open a solution's Financial Impact tab to model assumptions or record benefits." /> : (
+          {!top.length ? <EmptyState icon={Coins} title="No financial values captured yet" description={`All ${rows.length} solutions are Pending Validation. Open a solution's Financial Impact tab to model assumptions or record benefits.`} /> : (
             <table className="w-full text-sm"><thead><tr className="text-left border-b border-border">{["Solution", "Estimated", "Validated", "Realized", "ROI", "Basis"].map((h) => <th key={h} className="eyebrow py-2 pr-3">{h}</th>)}</tr></thead>
               <tbody>{top.slice(0, 10).map((r) => (
                 <tr key={r.id} className="border-b border-border/50 hover:bg-foreground/[0.03]"><td className="py-2 pr-3"><Link to={`/solutions/${r.id}`} className="hover:text-[#FF5A00]" data-testid={`top-value-link-${r.id}`}>{r.name}</Link></td>

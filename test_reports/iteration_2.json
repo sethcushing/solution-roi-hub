@@ -1,0 +1,30 @@
+{
+  "summary": "Portfolio v2 verification (8 solutions). Backend: pytest 24/24 passed after updating expectations (8 solutions, SVH-001..SVH-008 codes, featured set {SVH-003, SVH-004, SVH-005, SVH-008}, 3 ROI scenarios, status_report persistence on sol-001 with health/milestones/raid round-tripped and restored). Removed solutions (BOM Grid / Code Red / NPDI Portal) are absent from GET /api/solutions. /api/calc PCC still returns 4,800 h / $360,000. Analytics counts.total=8. Frontend: login works; Executive Overview shows TOTAL SOLUTIONS 8 with distribution (Web App 4, Workflow 2, BPI 1, D&A 1) and 16 plants/sites impacted; Portfolio shows 8 cards in correct code order (SVH-001 BOM Current → SVH-008 IIE) with chips (code, status pill 'Rollout Planning'/'Moved to FORGE'/'Scaling'/'Live · Scaling'/'Build Complete'/'Design'/'Pilot'), category chip, Pending Validation badge, sponsor/owner mini-grid — no pill overflow detected at 1920/768/390 widths (checked via bounding-box overflow scan). Solution detail /solutions/sol-001 renders 'Initiative status' panel (data-testid=status-report) with 5 health selects (Green default), latest_progress / next_steps editable fields, 6 Key milestones table and RAID log with Add/Edit/Delete; TEST_fe_milestone created via milestones-add + milestones-dialog-submit persisted after reload and was cleaned up via milestones-delete; health-overall changed and reverted to Green; status_as_of 2026-10-16 displayed. Hero shows chips (SVH-004, Web Application, Enterprise Web Application / Operational Execution), lifecycle select badge (Scaling), long sponsor name 'Global BU Leaders (led by Doug Banks), Greg Lassen,…' is truncated with ellipsis (no visible pill overlap). Deployments board contains all deck items: PCC Monterrey Live, Pelzer Active Rollout, Power BU Planned, NPDI programs Planned; PET Thermal & IS core programs + Power BU (likely Mexicali); IIE Chiller Sales pilot (83% adoption), LVOs; DC Tracker NVIDIA DS9 Live, Compass Phoenix/Jackson/Chicago Discovery, Stack/Meta/Hut 8 Planned. ROI page shows exactly 3 scenario-item cards. Scale page contains no banned solutions. Portfolio search for 'BOM Grid' returns 0 cards.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Value & ROI Intelligence (empty state)", "issues": ["Hardcoded copy: 'All 17 seeded solutions are Pending Validation…' at /app/frontend/src/pages/Roi.jsx line 120. Portfolio now has 8 solutions, not 17. Should read dynamically (e.g. `All ${total} seeded solutions…`) or '8'."]},
+      {"screen": "Deployments board (sol-002 PET)", "issues": ["Legacy sol-002 PET deployments still present and not removed by portfolio_v2 migration: 'Monterrey Pilot', 'Moses Lake Active Rollout', 'Pelzer Active Rollout'. Deck update specifies PET deployments as only 'Thermal & IS core programs (18)' and 'Power BU (likely Mexicali)'. Consider either removing or marking the legacy rows."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/backend_test.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Fix hardcoded '17 seeded solutions' copy in /app/frontend/src/pages/Roi.jsx line 120 — use dynamic count or '8'.",
+    "Decide whether legacy sol-002 PET deployments (Monterrey Pilot / Moses Lake / Pelzer) should be removed by portfolio_v2 migration to match deck."
+  ],
+  "critical_code_review_comments": [
+    "portfolio_v2.apply_portfolio_v2 removes REMOVED solutions and their child collections but does NOT delete pre-existing deployments for retained PET solution (sol-002) that are superseded by new deployment rows — leads to stale rows alongside the deck-sourced rows.",
+    "Roi.jsx has hardcoded portfolio size string ('All 17 seeded solutions') which will go stale on any portfolio change — should derive from analytics.counts.total or solutions.length.",
+    "Any string that mentions seeded portfolio count should be audited for staleness after the v2 shrink (ran a grep: only Roi.jsx hit, but worth guarding)."
+  ],
+  "updated_files": ["/app/backend/tests/backend_test.py"],
+  "success_rate": {"backend": "100% (24/24 pytest)", "frontend": "100% core flows (portfolio count/order, status report CRUD + persistence, deployments content, ROI scenarios count, no banned solutions, no pill overflow at 1920/768/390)"},
+  "test_credentials": "Shared password vertiv2026 (backend/.env APP_PASSWORD)",
+  "seed_data_creation": "Created TEST_fe_milestone on sol-001 via UI then deleted. Created and deleted TEST_sol_* and TEST_site deployment in pytest. Mutated sol-001 health/milestones/raid/latest_progress in pytest and restored originals in finally. No persistent test data remains.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Portfolio v2 is live: exactly 8 solutions SVH-001..SVH-008, featured={SVH-003 PET, SVH-004 PCC, SVH-005 DC Tracker, SVH-008 IIE}, 3 ROI scenarios (scn-000..scn-002). sol-001 is PCC (code SVH-004). Status report panel on Overview tab persists health/milestones/raid/latest_progress/next_steps via PUT /api/solutions/{id}. Testids: status-report, health-{overall|scope|schedule|budget|resource}, milestones-add, milestones-edit-{i}, milestones-delete-{i}, milestones-dialog-{name|status|due}, milestones-dialog-submit; same pattern for raid-*. Known non-blocking copy bug: Roi.jsx still says 'All 17 seeded solutions'. One minor data concern: legacy sol-002 PET deployments remain alongside new deck rows.",
+  "rca of the issue": "N/A — no functional defects found. The '17 seeded solutions' copy is a hardcoded string that was not updated when portfolio_v2 shrank the seed from 17 to 8; fix is one-line change in Roi.jsx line 120 to use solutions.length (preferred) or analytics.counts.total."
+}

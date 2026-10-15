@@ -70,7 +70,7 @@ export default function Portfolio() {
   const cfg = p.config;
   const sites = [...new Set([...(cfg.sites || []), ...p.deployments.map((x) => x.site)])];
   const activeFilters = Object.values(f).filter(Boolean).length;
-  const quick = async (s, key, v) => { await patchSolution(s.id, { [key]: v }); toast.success("Saved"); refreshAll(); };
+  const quick = async (s, key, v) => { if (!v || v === s[key]) return; await patchSolution(s.id, { [key]: v }); toast.success("Saved"); refreshAll(); };
 
   const cell = (s, k) => {
     if (k === "lifecycle_status") return (

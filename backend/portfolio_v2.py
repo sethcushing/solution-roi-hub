@@ -127,6 +127,7 @@ async def apply_codes_v2(db, sid):
         return
     for i, n in enumerate(CODE_ORDER):
         await db.solutions.update_one({"id": sid(n)}, {"$set": {"code": f"SVH-{i + 1:03d}"}})
+    await db.deployments.delete_many({"id": {"$in": ["dep-003", "dep-004", "dep-005"]}})
     await db.seed_meta.insert_one({"key": "migration:codes_v2", "at": _now()})
 
 
