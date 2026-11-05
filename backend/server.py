@@ -332,6 +332,7 @@ async def summary():
             "in_development": sum(1 for s in portfolio if phase.get(s.get("lifecycle_status")) in ("concept", "development", "pilot")),
             "in_production": sum(1 for s in portfolio if phase.get(s.get("lifecycle_status")) == "production"),
             "validation_required": sum(1 for s in portfolio if phase.get(s.get("lifecycle_status")) == "validation"),
+            "frameworks": sum(1 for s in portfolio if s.get("solution_type") == "Design Framework"),
             "process_improvements": sum(1 for s in portfolio if s.get("category") in ("Business Process Improvement", "Operational Excellence") or s.get("solution_type") == "Operating Model"),
             "ai_enabled": sum(1 for s in portfolio if s.get("ai_enabled")),
             "business_units": len(bus), "sites": len(sites),
@@ -345,7 +346,7 @@ async def summary():
                       "non_direct": tot("non_direct_estimated")},
         "rows": rows, "timeline": timeline, "insights": insights,
         "distribution": {"category": dist("category"), "lifecycle": dist("lifecycle_status"), "business_unit": dist("business_unit"),
-                         "region": dist("region"), "function": dist("business_function"), "technology": dist("solution_type")},
+                         "region": dist("region"), "function": dist("business_function"), "technology": dist("solution_type"), "area": dist("portfolio_area")},
     }
 
 

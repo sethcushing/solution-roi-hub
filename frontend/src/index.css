@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -64,7 +64,7 @@
   * { @apply border-border; }
   html, body { @apply bg-background text-foreground; }
   body {
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     background-image:
       radial-gradient(900px 500px at 85% -10%, var(--glow), transparent 60%),
@@ -74,7 +74,7 @@
     background-size: auto, auto, 48px 48px, 48px 48px;
     background-attachment: fixed;
   }
-  h1, h2, h3, h4, .font-display { font-family: 'Outfit', 'Inter', sans-serif; letter-spacing: -0.02em; }
+  h1, h2, h3, h4, .font-display { font-family: 'Manrope', 'IBM Plex Sans', sans-serif; letter-spacing: -0.02em; }
   ::selection { background: rgba(255, 90, 0, 0.35); }
 }
 
@@ -91,7 +91,7 @@
   .glass-hover { transition: border-color .25s ease, transform .25s ease, box-shadow .25s ease; }
   .glass-hover:hover { border-color: rgba(255, 90, 0, 0.35); transform: translateY(-2px); }
   .eyebrow { @apply text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground; }
-  .num { font-family: 'Outfit', sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .num { font-family: 'Manrope', sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
   .mono { font-family: 'JetBrains Mono', monospace; }
   .orange-line { background: linear-gradient(90deg, #FF5A00, rgba(255, 90, 0, 0)); height: 2px; }
 }

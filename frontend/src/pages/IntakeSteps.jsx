@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import RoiCalculator from "@/components/RoiCalculator";
 import KpiLinks from "@/components/KpiLinks";
-import { EmptyState, ProvenanceBadge, ValueBadge, Chip } from "@/components/common";
+import { EmptyState, ProvenanceBadge, ValueBadge, Chip, More } from "@/components/common";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 const Q = ({ label, hint, children }) => (
   <div><label className="text-sm font-medium block mb-1.5">{label}</label>{hint && <p className="text-xs text-muted-foreground -mt-1 mb-2">{hint}</p>}{children}</div>
@@ -34,26 +35,39 @@ const S = ({ form, update, k, options = [], onPick }) => (
 export function StepWhat(p) {
   return (
     <div className="grid gap-5">
+      <Q label="What's the application called?"><T {...p} k="name" placeholder="e.g. Pelzer Truck Logistics Tracker" /></Q>
       <div className="grid md:grid-cols-2 gap-5">
-        <Q label="What's the solution called?"><T {...p} k="name" placeholder="e.g. Supplier Readiness Copilot" /></Q>
-        <Q label="What kind of solution is it?"><S {...p} k="category" options={p.cfg.categories} /></Q>
+        <Q label="Portfolio area"><S {...p} k="portfolio_area" options={p.cfg.portfolio_areas} /></Q>
+        <Q label="Type of solution"><S {...p} k="category" options={p.cfg.categories} /></Q>
       </div>
-      <Q label="What business problem are we solving?"><A {...p} k="business_problem" placeholder="Describe the pain today, who feels it and how often." /></Q>
-      <Q label="What's the proposed solution?"><A {...p} k="proposed_solution" /></Q>
-      <Q label="What outcome do we expect?"><A {...p} k="expected_outcomes" /></Q>
+      <Q label="In one or two sentences, what does it do?"><A {...p} k="short_description" placeholder="What it does and who uses it." /></Q>
+      <More label="Add problem & expected outcome (optional)" testid="intake-more-basics">
+        <div className="grid gap-5">
+          <Q label="What business problem does it solve?"><A {...p} k="business_problem" /></Q>
+          <Q label="What outcome do we expect?"><A {...p} k="expected_outcomes" /></Q>
+        </div>
+      </More>
     </div>
   );
 }
 
-const OWNERS = [["owners.requestor", "Requestor"], ["owners.business_sponsor", "Business sponsor"], ["owners.executive_sponsor", "Executive sponsor"], ["owners.business_owner", "Business owner"], ["owners.product_owner", "Product owner"], ["owners.technical_owner", "Technical owner"]];
+const OWNERS = [["owners.executive_sponsor", "Executive sponsor"], ["owners.business_sponsor", "Business sponsor"], ["owners.product_owner", "Lead / builder"]];
+const MORE_OWNERS = [["owners.requestor", "Requestor"], ["owners.business_owner", "Business owner"], ["owners.technical_owner", "Technical owner"]];
 export function StepWho(p) {
   return (
-    <div className="grid md:grid-cols-2 gap-5">
-      {OWNERS.map(([k, l]) => <Q key={k} label={l}><T {...p} k={k} placeholder="Name or organization" /></Q>)}
-      <Q label="Business unit"><S {...p} k="business_unit" options={p.cfg.business_units} /></Q>
-      <Q label="Department / function"><S {...p} k="business_function" options={p.cfg.functions} /></Q>
-      <Q label="Region"><S {...p} k="region" options={p.cfg.regions} /></Q>
-      <Q label="Primary site"><S {...p} k="sites" options={p.cfg.sites} onPick={(v) => p.update({ sites: [v, ...(p.form.sites || []).filter((x) => x !== v)] })} /></Q>
+    <div className="grid gap-5">
+      <div className="grid md:grid-cols-3 gap-5">{OWNERS.map(([k, l]) => <Q key={k} label={l}><T {...p} k={k} placeholder="Name" /></Q>)}</div>
+      <div className="grid md:grid-cols-2 gap-5">
+        <Q label="Business unit"><S {...p} k="business_unit" options={p.cfg.business_units} /></Q>
+        <Q label="Primary plant / site"><S {...p} k="sites" options={p.cfg.sites} onPick={(v) => p.update({ sites: [v, ...(p.form.sites || []).filter((x) => x !== v)] })} /></Q>
+      </div>
+      <More label="More people & location details (optional)" testid="intake-more-who">
+        <div className="grid md:grid-cols-2 gap-5">
+          {MORE_OWNERS.map(([k, l]) => <Q key={k} label={l}><T {...p} k={k} placeholder="Name or organization" /></Q>)}
+          <Q label="Department / function"><S {...p} k="business_function" options={p.cfg.functions} /></Q>
+          <Q label="Region"><S {...p} k="region" options={p.cfg.regions} /></Q>
+        </div>
+      </More>
     </div>
   );
 }
@@ -73,33 +87,33 @@ export function StepImpact(p) {
   );
 }
 
-export function StepKpi({ id, cfg }) {
-  if (!id) return <EmptyState title="Name your solution first" description="Once the intake autosaves (step 1), you can link KPIs here." />;
-  return <KpiLinks solutionId={id} cats={cfg.kpi_categories} />;
-}
-
-export function StepFinance({ form, update }) {
+export function StepFinance({ form, update, id, cfg }) {
   const f = form.financials || {};
   const set = (v) => update({ financials: v });
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center gap-3">
-        <span className="text-sm text-muted-foreground">Provenance of these assumptions</span>
-        <Select value={f.provenance || "Working Assumption"} onValueChange={(v) => set({ ...f, provenance: v })}>
-          <SelectTrigger className="w-56 h-9" data-testid="intake-financial-provenance"><SelectValue /></SelectTrigger>
-          <SelectContent>{PROVENANCE.map((x) => <SelectItem key={x} value={x}>{x}</SelectItem>)}</SelectContent>
-        </Select>
-        <ProvenanceBadge value={f.provenance || "Working Assumption"} />
-      </div>
+      <p className="text-sm text-muted-foreground">Skip this if you don't know yet. A rough estimate of time saved is enough — it will be labeled as an estimate, not validated savings.</p>
       <RoiCalculator value={f} onChange={set} prefix="intake-roi" />
-      <Q label="Supporting notes & assumptions"><Textarea value={f.notes || ""} onChange={(e) => set({ ...f, notes: e.target.value })} rows={3} data-testid="intake-financial-notes" /></Q>
+      <More label="Notes, data provenance & KPIs (optional)" testid="intake-more-value">
+        <div className="space-y-5">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="text-sm text-muted-foreground">Where do these numbers come from?</span>
+            <Select value={f.provenance || "Working Assumption"} onValueChange={(v) => set({ ...f, provenance: v })}>
+              <SelectTrigger className="w-56 h-9" data-testid="intake-financial-provenance"><SelectValue /></SelectTrigger>
+              <SelectContent>{PROVENANCE.map((x) => <SelectItem key={x} value={x}>{x}</SelectItem>)}</SelectContent>
+            </Select>
+            <ProvenanceBadge value={f.provenance || "Working Assumption"} />
+          </div>
+          <Q label="Notes & assumptions"><Textarea value={f.notes || ""} onChange={(e) => set({ ...f, notes: e.target.value })} rows={3} data-testid="intake-financial-notes" /></Q>
+          {id ? <KpiLinks solutionId={id} cats={cfg.kpi_categories} /> : <p className="text-xs text-muted-foreground">Add a name in step 1 to link KPIs.</p>}
+        </div>
+      </More>
     </div>
   );
 }
 
 const ACTIONS = [
-  ["save_draft", "Save draft", Save, "outline"], ["submit", "Submit for review", Send, "outline"], ["approve", "Approve", CheckCircle2, "outline"],
-  ["return", "Return for clarification", Undo2, "outline"], ["reject", "Reject", XCircle, "outline"], ["activate", "Convert to active solution", Rocket, "primary"],
+  ["approve", "Approve", CheckCircle2], ["return", "Return for clarification", Undo2], ["reject", "Reject", XCircle], ["activate", "Convert to active solution", Rocket],
 ];
 
 export function StepReview({ form, id, transition }) {
@@ -116,7 +130,7 @@ export function StepReview({ form, id, transition }) {
         <p className="text-sm text-muted-foreground mt-2">{form.business_problem}</p>
       </div>
       <div className="grid md:grid-cols-2 gap-6">
-        <div>{row("Proposed solution", form.proposed_solution)}{row("Expected outcome", form.expected_outcomes)}{row("Business sponsor", form.owners?.business_sponsor)}{row("Product owner", form.owners?.product_owner)}{row("Business unit", form.business_unit)}{row("Region / site", [form.region, form.sites?.[0]].filter(Boolean).join(" · "))}{row("KPIs linked", String(links.length))}</div>
+        <div>{row("What it does", form.short_description)}{row("Portfolio area", form.portfolio_area)}{row("Business sponsor", form.owners?.business_sponsor)}{row("Lead / builder", form.owners?.product_owner)}{row("Business unit", form.business_unit)}{row("Plant / site", form.sites?.[0])}{row("KPIs linked", String(links.length))}</div>
         <div className="rounded-2xl border border-border p-5">
           <div className="flex justify-between items-center mb-3"><div className="eyebrow">Financial value</div><ValueBadge kind={f.provenance === "Illustrative" ? "Illustrative" : "Estimated"} /></div>
           {c ? <div className="grid grid-cols-2 gap-4">
@@ -125,9 +139,12 @@ export function StepReview({ form, id, transition }) {
         </div>
       </div>
       <div className="flex flex-wrap gap-2">
-        {ACTIONS.map(([a, l, Icon, v]) => (
-          <Button key={a} variant={v === "primary" ? "default" : "outline"} onClick={() => transition(a)} data-testid={`intake-action-${a}`} className={v === "primary" ? "bg-[#FF5A00] hover:bg-[#E04F00] text-white" : ""}><Icon className="h-4 w-4 mr-2" />{l}</Button>
-        ))}
+        <Button variant="outline" onClick={() => transition("save_draft")} data-testid="intake-action-save_draft"><Save className="h-4 w-4 mr-2" />Save draft</Button>
+        <Button onClick={() => transition("submit")} className="bg-[#FF5A00] hover:bg-[#E04F00] text-white" data-testid="intake-action-submit"><Send className="h-4 w-4 mr-2" />Submit for review</Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild><Button variant="ghost" data-testid="intake-more-actions">More actions</Button></DropdownMenuTrigger>
+          <DropdownMenuContent align="start">{ACTIONS.map(([a, l, Icon]) => <DropdownMenuItem key={a} onClick={() => transition(a)} data-testid={`intake-action-${a}`}><Icon className="h-4 w-4 mr-2" />{l}</DropdownMenuItem>)}</DropdownMenuContent>
+        </DropdownMenu>
       </div>
       {hist.length > 0 && <div><div className="eyebrow mb-2">Workflow history</div>{[...hist].reverse().map((h) => <div key={h.id} className="text-xs text-muted-foreground py-1">{date(h.at)} {new Date(h.at).toLocaleTimeString()} · {h.from_state || "—"} → <span className="text-foreground">{h.to_state}</span></div>)}</div>}
     </div>

@@ -18,6 +18,15 @@ User choices: React JSX, PDFs generated in the browser, dark mode by default, pa
 - New "Initiative status" panel on the solution Overview tab: health, progress / next steps, milestones and RAID log, all editable.
 - Pill and badge overflow fixed: content truncates, rows wrap, and containers use min-w-0. Testing (iteration_2) found no overflow at 1920, 768 or 390 px.
 
+## Update (2026-11-05): Master Build List
+- `backend/portfolio_v3.py` replaced the portfolio with the user's 20 applications and 1 design framework, numbered SVH-001…021 and grouped into four areas.
+  - 7 existing records were carried over with their deck data: PET, PCC, BOM CC → BOM Studio, SOC → SOC Revenue Ops, D&S → Capacity Planning, DC Tracker → DS9 SmartRun, IIE.
+  - APEX was removed.
+  - New records have lead Seth Cushing, are requested by Executive & Plant Leadership, and have status "Developed / Scoped — Status to Confirm".
+- Simplified inputs: the intake wizard went from 6 steps to 4 (optional sections collapse). The ROI calculator shows 7 basic inputs, with the rest under "Advanced". The detail Overview and Ownership tabs keep less-used fields under "More".
+- Presentation mode now has 7 slides: portfolio, by area, live & scaling, deployments, upcoming milestones, value, scale opportunities. Slide content stays inside its area.
+- Fonts changed to Manrope and IBM Plex Sans, per the user's design system. The portfolio card view is grouped by area, with an area filter.
+
 ## Backlog
 - P1: Seed real owners, dates and financials once validated
 - P1: Per-KPI attribution balancing helper

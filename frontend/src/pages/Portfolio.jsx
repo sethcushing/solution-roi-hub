@@ -51,6 +51,7 @@ export default function Portfolio() {
     const term = q.toLowerCase();
     return p.solutions.filter((s) => {
       if (term && !JSON.stringify(s).toLowerCase().includes(term)) return false;
+      if (f.area && s.portfolio_area !== f.area) return false;
       if (f.category && s.category !== f.category) return false;
       if (f.bu && s.business_unit !== f.bu) return false;
       if (f.region && s.region !== f.region) return false;
@@ -106,6 +107,7 @@ export default function Portfolio() {
         <Popover>
           <PopoverTrigger asChild><Button variant="outline" className="h-10" data-testid="portfolio-filters-button"><SlidersHorizontal className="h-4 w-4 mr-2" />Filters{activeFilters > 0 && <span className="ml-2 h-5 min-w-5 px-1 rounded-full bg-[#FF5A00] text-white text-[11px] grid place-items-center">{activeFilters}</span>}</Button></PopoverTrigger>
           <PopoverContent align="end" className="w-[520px] max-w-[92vw] glass-strong grid grid-cols-2 gap-3" data-testid="portfolio-filters-panel">
+            <FilterSelect label="Portfolio area" value={f.area} onChange={(v) => setF({ ...f, area: v })} options={cfg.portfolio_areas || []} testid="filter-area" />
             <FilterSelect label="Category" value={f.category} onChange={(v) => setF({ ...f, category: v })} options={cfg.categories || []} testid="filter-category" />
             <FilterSelect label="Business unit" value={f.bu} onChange={(v) => setF({ ...f, bu: v })} options={cfg.business_units || []} testid="filter-bu" />
             <FilterSelect label="Region" value={f.region} onChange={(v) => setF({ ...f, region: v })} options={cfg.regions || []} testid="filter-region" />
@@ -134,8 +136,15 @@ export default function Portfolio() {
       {!list.length ? (
         <Glass><EmptyState icon={SearchX} title="No solutions match" description="Try adjusting your search or filters." action={<Button variant="outline" onClick={() => { setQ(""); setF({}); }}>Reset</Button>} /></Glass>
       ) : view === "card" ? (
-        <div className="grid sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4" data-testid="portfolio-card-view">
-          {list.map((s) => <SolutionCard key={s.id} s={s} row={d.rowById[s.id]} phase={d.phase[s.lifecycle_status]} keyKpi={d.keyKpi(s)} footprint={d.footprint(s)} />)}
+        <div className="space-y-10" data-testid="portfolio-card-view">
+          {[...(cfg.portfolio_areas || []), ""].map((a) => ({ a, items: list.filter((s) => (a ? s.portfolio_area === a : !(cfg.portfolio_areas || []).includes(s.portfolio_area))) })).filter((g) => g.items.length).map(({ a, items }) => (
+            <section key={a || "other"} data-testid={`portfolio-area-${(a || "other").split(" ")[0].toLowerCase()}`}>
+              <div className="flex items-baseline gap-3 mb-4"><h2 className="text-lg font-semibold">{a || "Intake & other"}</h2><span className="num text-sm text-muted-foreground">{items.length}</span><div className="orange-line flex-1 opacity-40" /></div>
+              <div className="grid sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
+                {items.map((s) => <SolutionCard key={s.id} s={s} row={d.rowById[s.id]} phase={d.phase[s.lifecycle_status]} keyKpi={d.keyKpi(s)} footprint={d.footprint(s)} />)}
+              </div>
+            </section>
+          ))}
         </div>
       ) : (
         <Glass className="overflow-x-auto scrollbar-thin" data-testid="portfolio-grid-view">

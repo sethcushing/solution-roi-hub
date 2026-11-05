@@ -58,9 +58,9 @@ function FinancialChart({ timeline }) {
   );
 }
 
-const DIMS = [["category", "Category"], ["lifecycle", "Lifecycle"], ["business_unit", "Business unit"], ["region", "Region"], ["function", "Function"], ["technology", "Technology"]];
+const DIMS = [["area", "Area"], ["category", "Category"], ["lifecycle", "Lifecycle"], ["business_unit", "Business unit"], ["region", "Region"], ["function", "Function"], ["technology", "Technology"]];
 function Distribution({ dist }) {
-  const [dim, setDim] = useState("category");
+  const [dim, setDim] = useState("area");
   return (
     <Glass className="p-6" data-testid="portfolio-distribution">
       <SectionTitle title="Portfolio distribution" />
@@ -108,7 +108,7 @@ export default function Overview() {
   const pending = <ProvenanceBadge value="Pending Validation" />;
   const featured = p.solutions.filter((s) => s.featured && ["Active", "Approved"].includes(s.workflow_state));
   const cards = [
-    [Layers, "Total solutions", c.total, c.added_30d ? `+${c.added_30d} added in last 30 days` : `${c.intake_pipeline} in intake pipeline`, true, "kpi-total-solutions"],
+    [Layers, "Total solutions", c.total, c.frameworks ? `${c.total - c.frameworks} applications + ${c.frameworks} design framework` : `${c.intake_pipeline} in intake pipeline`, true, "kpi-total-solutions"],
     [Code2, "In development", c.in_development, "Concept, development & pilot", false, "kpi-in-development"],
     [Server, "In production", c.in_production, `${c.validation_required} awaiting status validation`, false, "kpi-in-production"],
     [Workflow, "Process improvements", c.process_improvements, "Operating models & BPI", false, "kpi-process-improvements"],

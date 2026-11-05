@@ -1,5 +1,15 @@
 import { motion } from "framer-motion";
+import { ChevronDown } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+
+export const More = ({ label = "More details", children, testid }) => (
+  <details className="group rounded-xl border border-border/60 px-4 py-3" data-testid={testid}>
+    <summary className="cursor-pointer list-none text-sm text-muted-foreground hover:text-foreground flex items-center justify-between gap-2">
+      <span>{label}</span><ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" />
+    </summary>
+    <div className="pt-4">{children}</div>
+  </details>
+);
 
 export const Glass = ({ className = "", hover, children, ...p }) => (
   <div className={`glass ${hover ? "glass-hover" : ""} ${className}`} {...p}>{children}</div>

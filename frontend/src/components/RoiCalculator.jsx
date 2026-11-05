@@ -4,18 +4,21 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { compute } from "@/lib/roi";
 import { money, num } from "@/lib/format";
 import { tooltipStyle } from "./charts";
+import { More } from "./common";
 
 const INPUTS = [
-  ["users_impacted", "Users / process instances impacted"],
-  ["time_saved_minutes", "Time saved per occurrence (min)"],
-  ["occurrences", "Occurrences per period"],
-  ["occurrence_period", "Period", "select"],
-  ["hourly_rate", "Loaded hourly labor cost ($)"],
+  ["users_impacted", "People impacted"],
+  ["time_saved_minutes", "Minutes saved each time"],
+  ["occurrences", "How often"],
+  ["occurrence_period", "Per", "select"],
+  ["hourly_rate", "Hourly labor cost ($)"],
+  ["implementation_cost", "Build cost ($)"],
+  ["annual_maintenance_cost", "Yearly running cost ($)"],
+];
+const ADVANCED = [
   ["working_weeks", "Active working weeks / year"],
   ["adoption_pct", "Adoption (%)"],
   ["overlap_pct", "Overlap with other solutions (%)"],
-  ["implementation_cost", "Implementation cost ($)"],
-  ["annual_maintenance_cost", "Annual maintenance / operating cost ($)"],
   ["additional_benefits", "Additional validated non-labor benefits ($/yr)"],
   ["first_year_realization_pct", "First-year benefit realization (%)"],
   ["growth_pct", "Annual growth in benefit (%)"],
@@ -33,22 +36,24 @@ const Result = ({ label, value, strong }) => (
 export default function RoiCalculator({ value = {}, onChange, prefix = "roi" }) {
   const c = compute(value);
   const set = (k, v) => onChange({ ...value, [k]: v === "" ? "" : k === "occurrence_period" ? v : Number(v) });
+  const field = ([k, label, type]) => (
+    <div key={k}>
+      <label className="text-[11px] text-muted-foreground block mb-1">{label}</label>
+      {type === "select" ? (
+        <Select value={value[k] || "week"} onValueChange={(v) => set(k, v)}>
+          <SelectTrigger className="h-9 bg-background/40" data-testid={`${prefix}-${k}`}><SelectValue /></SelectTrigger>
+          <SelectContent>{["day", "week", "month", "year"].map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}</SelectContent>
+        </Select>
+      ) : (
+        <Input type="number" step="any" value={value[k] ?? ""} onChange={(e) => set(k, e.target.value)} className="h-9 bg-background/40 num" data-testid={`${prefix}-${k}`} />
+      )}
+    </div>
+  );
   return (
     <div className="grid xl:grid-cols-[1.1fr_1fr] gap-6" data-testid={`${prefix}-calculator`}>
-      <div className="grid sm:grid-cols-2 gap-3">
-        {INPUTS.map(([k, label, type]) => (
-          <div key={k}>
-            <label className="text-[11px] text-muted-foreground block mb-1">{label}</label>
-            {type === "select" ? (
-              <Select value={value[k] || "week"} onValueChange={(v) => set(k, v)}>
-                <SelectTrigger className="h-9 bg-background/40" data-testid={`${prefix}-${k}`}><SelectValue /></SelectTrigger>
-                <SelectContent>{["day", "week", "month", "year"].map((p) => <SelectItem key={p} value={p}>per {p}</SelectItem>)}</SelectContent>
-              </Select>
-            ) : (
-              <Input type="number" step="any" value={value[k] ?? ""} onChange={(e) => set(k, e.target.value)} className="h-9 bg-background/40 num" data-testid={`${prefix}-${k}`} />
-            )}
-          </div>
-        ))}
+      <div className="space-y-4">
+        <div className="grid sm:grid-cols-2 gap-3">{INPUTS.map(field)}</div>
+        <More label="Advanced assumptions (optional)" testid={`${prefix}-advanced`}><div className="grid sm:grid-cols-2 gap-3">{ADVANCED.map(field)}</div></More>
       </div>
       <div className="space-y-4">
         <div className="grid grid-cols-2 gap-3">

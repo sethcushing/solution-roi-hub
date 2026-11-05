@@ -6,9 +6,9 @@ import { toast } from "sonner";
 import { api, useData, refreshAll, errMsg } from "@/lib/api";
 import { Glass, PageHeader } from "@/components/common";
 import { Button } from "@/components/ui/button";
-import { StepWhat, StepWho, StepImpact, StepKpi, StepFinance, StepReview } from "./IntakeSteps";
+import { StepWhat, StepWho, StepFinance, StepReview } from "./IntakeSteps";
 
-const STEPS = ["What are we building?", "Who owns it?", "Expected impact", "KPI definition", "Financial value", "Review & submit"];
+const STEPS = ["The basics", "Who & where", "Value (optional)", "Review & submit"];
 
 function SaveStatus({ status, at }) {
   const map = { idle: [CircleDashed, "Not saved yet"], saving: [Loader2, "Saving…"], saved: [CloudCheck, `Saved ${at ? at.toLocaleTimeString() : ""}`], error: [CircleDashed, "Save failed"] };
@@ -82,12 +82,12 @@ export default function Intake() {
   };
 
   const props = { form, update, cfg, id };
-  const Steps = [StepWhat, StepWho, StepImpact, StepKpi, StepFinance, StepReview];
+  const Steps = [StepWhat, StepWho, StepFinance, StepReview];
   const Current = Steps[step];
   return (
     <div className="max-w-6xl mx-auto">
       <PageHeader eyebrow={form.code ? `New solution intake · ${form.code}` : "New solution intake"} title={form.name || "Tell us what you're building"}
-        description="A guided, conversational intake. Nothing is required — save partially and come back anytime." actions={<SaveStatus status={status} at={savedAt} />} />
+        description="Four quick steps. Only the name is needed — everything saves automatically and you can finish later." actions={<SaveStatus status={status} at={savedAt} />} />
       <div className="grid lg:grid-cols-[240px_1fr] gap-6">
         <Glass className="p-3 h-fit lg:sticky lg:top-24" data-testid="intake-stepper">
           {STEPS.map((s, i) => (

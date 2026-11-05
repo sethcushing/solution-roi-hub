@@ -6,7 +6,7 @@ import { useData, crud, refreshAll, errMsg } from "@/lib/api";
 import { money, date, today, PROVENANCE } from "@/lib/format";
 import { compute, hasInputs } from "@/lib/roi";
 import { DEPLOY_FIELDS, BENEFIT_FIELDS, STAKE_FIELDS, UPDATE_FIELDS } from "@/lib/fields";
-import { Glass, SectionTitle, ProvenanceBadge, ValueBadge, EmptyState, ProgressBar, Chip } from "@/components/common";
+import { Glass, SectionTitle, ProvenanceBadge, ValueBadge, EmptyState, ProgressBar, Chip, More } from "@/components/common";
 import { FieldGrid, EditableField } from "@/components/EditableField";
 import CrudDialog from "@/components/CrudDialog";
 import StatusReport from "@/components/StatusReport";
@@ -43,34 +43,43 @@ export function OverviewTab({ s, save, cfg }) {
       <Glass className="p-6 space-y-6 min-w-0">
         <SectionTitle title="The problem & the solution" right={<ProvenanceBadge value={s.provenance?.description} />} />
         <FieldGrid cols={1} data={s} onSave={save} fields={[
-          { key: "name", label: "Solution name" }, { key: "short_description", label: "Short description", type: "textarea" }, { key: "description", label: "Detailed description", type: "textarea" },
-          { key: "business_problem", label: "Business problem", type: "textarea" }, { key: "proposed_solution", label: "Proposed solution", type: "textarea" },
-          { key: "business_value", label: "Business value", type: "textarea" }, { key: "expected_outcomes", label: "Expected business outcomes", type: "textarea" },
-          { key: "strategic_objective", label: "Strategic objective / alignment", type: "textarea" }, { key: "target_users", label: "Target users" },
-          { key: "capabilities", label: "Core capabilities (separate with ;)", type: "list" }, { key: "roi_drivers", label: "Suggested ROI drivers", type: "textarea" },
-          { key: "historical_context", label: "Historical context (requires validation)", type: "textarea" },
+          { key: "name", label: "Solution name" }, { key: "short_description", label: "What it does", type: "textarea" },
+          { key: "business_problem", label: "Business problem", type: "textarea" }, { key: "business_value", label: "Business value", type: "textarea" },
         ]} />
+        <More label="More details (description, outcomes, capabilities, ROI drivers)" testid="overview-more-details">
+          <FieldGrid cols={1} data={s} onSave={save} fields={[
+            { key: "description", label: "Detailed description", type: "textarea" }, { key: "proposed_solution", label: "Proposed solution", type: "textarea" },
+            { key: "expected_outcomes", label: "Expected business outcomes", type: "textarea" }, { key: "strategic_objective", label: "Strategic objective / alignment", type: "textarea" },
+            { key: "target_users", label: "Target users" }, { key: "capabilities", label: "Core capabilities (separate with ;)", type: "list" },
+            { key: "roi_drivers", label: "Suggested ROI drivers", type: "textarea" }, { key: "historical_context", label: "Historical context (requires validation)", type: "textarea" },
+          ]} />
+        </More>
       </Glass>
       <div className="space-y-6 min-w-0">
         <Glass className="p-6">
           <SectionTitle title="Current progress" />
           <div className="flex items-center gap-3 mb-5"><ProgressBar value={s.progress_pct} /><span className="num text-sm w-12 text-right">{s.progress_pct ?? "—"}%</span></div>
           <FieldGrid data={s} onSave={save} fields={[
-            { key: "progress_pct", label: "Progress (%)", type: "number" }, { key: "priority", label: "Priority", type: "select", options: cfg.priorities || [] },
-            { key: "category", label: "Category", type: "select", options: cfg.categories || [] }, { key: "lifecycle_status", label: "Lifecycle status", type: "select", options: (cfg.lifecycle_statuses || []).map((x) => x.name) },
-            { key: "date_requested", label: "Date requested", type: "date" }, { key: "target_launch_date", label: "Target launch", type: "date" },
-            { key: "actual_launch_date", label: "Actual launch", type: "date" }, { key: "featured", label: "Featured on overview", type: "boolean" },
+            { key: "lifecycle_status", label: "Lifecycle status", type: "select", options: (cfg.lifecycle_statuses || []).map((x) => x.name) }, { key: "progress_pct", label: "Progress (%)", type: "number" },
+            { key: "target_launch_date", label: "Target launch", type: "date" }, { key: "actual_launch_date", label: "Actual launch", type: "date" },
           ]} />
+          <div className="mt-4"><More label="More (priority, category, dates, featured)" testid="progress-more"><FieldGrid data={s} onSave={save} fields={[
+            { key: "priority", label: "Priority", type: "select", options: cfg.priorities || [] }, { key: "category", label: "Category", type: "select", options: cfg.categories || [] },
+            { key: "portfolio_area", label: "Portfolio area", type: "select", options: cfg.portfolio_areas || [] }, { key: "date_requested", label: "Date requested", type: "date" },
+            { key: "featured", label: "Featured on overview", type: "boolean" },
+          ]} /></More></div>
         </Glass>
         <Glass className="p-6">
           <SectionTitle title="Organizational impact" right={<ProvenanceBadge value={s.provenance?.organization} />} />
           <FieldGrid data={s} onSave={save} fields={[
-            { key: "business_unit", label: "Business unit", type: "select", options: cfg.business_units || [] }, { key: "business_function", label: "Business function", type: "select", options: cfg.functions || [] },
-            { key: "region", label: "Region", type: "select", options: cfg.regions || [] }, { key: "sites", label: "Plants / sites (;)", type: "list" },
+            { key: "business_unit", label: "Business unit", type: "select", options: cfg.business_units || [] }, { key: "sites", label: "Plants / sites (;)", type: "list" },
+          ]} />
+          <div className="mt-4"><More label="More (function, region, program, customer, reach)" testid="org-more"><FieldGrid data={s} onSave={save} fields={[
+            { key: "business_function", label: "Business function", type: "select", options: cfg.functions || [] }, { key: "region", label: "Region", type: "select", options: cfg.regions || [] },
             { key: "program", label: "Program / project" }, { key: "customer", label: "Customer" },
             { key: "users_impacted", label: "Users impacted", type: "number" }, { key: "sites_impacted", label: "Sites impacted", type: "number" },
             { key: "enterprise_applicability", label: "Potential enterprise applicability", type: "textarea", wide: true },
-          ]} />
+          ]} /></More></div>
         </Glass>
       </div>
     </div>
@@ -141,7 +150,7 @@ export function FinancialTab({ s, save, cfg, row }) {
   );
 }
 
-const OWNER_FIELDS = [["executive_sponsor", "Executive sponsor"], ["business_sponsor", "Business sponsor"], ["business_owner", "Business owner"], ["product_owner", "Product owner"],
+const OWNER_FIELDS = [["executive_sponsor", "Executive sponsor"], ["business_sponsor", "Business sponsor"], ["product_owner", "Lead / builder"], ["business_owner", "Business owner"],
   ["solution_architect", "Solution architect / lead"], ["delivery_lead", "Developer / delivery lead"], ["technical_owner", "Technical owner"], ["process_owner", "Process owner"],
   ["supporting_team", "Supporting team"], ["requesting_org", "Requesting organization"], ["requestor", "Requestor"]];
 
@@ -151,7 +160,8 @@ export function OwnershipTab({ s, save }) {
     <div className="grid xl:grid-cols-[1fr_1.2fr] gap-6">
       <Glass className="p-6">
         <SectionTitle title="Ownership roles" right={<ProvenanceBadge value={s.provenance?.ownership} />} />
-        <FieldGrid data={s} onSave={save} fields={OWNER_FIELDS.map(([k, l]) => ({ key: `owners.${k}`, label: l }))} prefix="owner" />
+        <FieldGrid data={s} onSave={save} fields={OWNER_FIELDS.slice(0, 4).map(([k, l]) => ({ key: `owners.${k}`, label: l }))} prefix="owner" />
+        <div className="mt-5"><More label="More roles" testid="owner-more"><FieldGrid data={s} onSave={save} fields={OWNER_FIELDS.slice(4).map(([k, l]) => ({ key: `owners.${k}`, label: l }))} prefix="owner" /></More></div>
       </Glass>
       <Glass className="p-6">
         <SectionTitle title="Stakeholders" hint="Name, role, organization and responsibility" right={<AddBtn onClick={() => st.setEdit({ provenance: "Confirmed" })} label="Add stakeholder" testid="add-stakeholder-button" />} />
