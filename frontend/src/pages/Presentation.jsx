@@ -9,7 +9,7 @@ import { ValueBadge } from "@/components/common";
 const Big = ({ label, value, kind, accent }) => (
   <div>
     <div className="flex items-center gap-2 mb-3"><div className="text-sm uppercase tracking-[0.2em] text-white/50">{label}</div>{kind && <ValueBadge kind={kind} />}</div>
-    <div className={`num text-5xl xl:text-7xl leading-none font-semibold ${accent ? "text-[#FF5A00]" : "text-white"}`}>{value}</div>
+    <div className={`num text-5xl xl:text-7xl leading-tight font-semibold ${accent ? "text-[#FF5A00]" : "text-white"}`}>{value}</div>
   </div>
 );
 const Row = ({ a, b, sub }) => (
@@ -41,10 +41,10 @@ export default function Presentation() {
   const opps = insights.scale_opportunities;
   const DOT = { production: "bg-emerald-500", pilot: "bg-violet-400", development: "bg-sky-400", validation: "bg-white/40", concept: "bg-white/40", transferred: "bg-indigo-400" };
   const slides = [
-    { t: "Vertiv Application Portfolio", body: <div className="grid grid-cols-2 xl:grid-cols-4 gap-12"><Big label="Applications" value={c.total - (c.frameworks || 0)} accent /><Big label="Design framework" value={c.frameworks || 0} /><Big label="Live, scaling or piloting" value={live.length} /><Big label="Plants & sites" value={c.sites} /></div> },
+    { t: "Vertiv Application Portfolio", body: <div className="grid grid-cols-2 xl:grid-cols-4 gap-12 items-end pb-4"><Big label="Applications" value={c.total - (c.frameworks || 0)} accent /><Big label="Design framework" value={c.frameworks || 0} /><Big label="Live, scaling or piloting" value={live.length} /><Big label="Plants & sites" value={c.sites} /></div> },
     { t: "Portfolio by area", body: <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-8">{areas.map(({ a, items }) => (
-      <div key={a} className="min-w-0"><div className="text-[#FF5A00] text-xs uppercase tracking-[0.2em] mb-4">{a} · {items.length}</div>
-        {items.map((s) => <div key={s.id} className="flex items-start gap-2 py-0.5 text-sm xl:text-base leading-snug"><span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${DOT[phase[s.lifecycle_status]] || "bg-white/40"}`} /><span className="min-w-0">{s.name}</span></div>)}</div>))}</div> },
+      <div key={a} className="min-w-0"><div className="text-[#FF5A00] text-xs uppercase tracking-[0.2em] mb-3 min-h-[2rem]">{a} · {items.length}</div>
+        {items.map((s) => <div key={s.id} className="flex items-start gap-2 py-0.5 text-sm xl:text-base leading-tight"><span className={`mt-1 h-2 w-2 shrink-0 rounded-full ${DOT[phase[s.lifecycle_status]] || "bg-white/40"}`} /><span className="min-w-0 truncate" title={s.name}>{s.name}</span></div>)}</div>))}</div> },
     { t: "Live & scaling", body: <div>{live.length ? live.slice(0, 5).map((s) => <Row key={s.id} a={s.name} sub={s.latest_progress ? `${s.latest_progress.slice(0, 140)}${s.latest_progress.length > 140 ? "…" : ""}` : s.short_description} b={s.lifecycle_status} />) : <div className="text-2xl text-white/50">No solutions marked live or piloting yet.</div>}</div> },
     { t: "Where we're deployed", body: <div><div className="grid grid-cols-4 xl:grid-cols-7 gap-6 mb-6">{depCounts.map(({ st, n }) => <div key={st}><div className="num text-4xl xl:text-5xl font-semibold">{n}</div><div className="text-xs uppercase tracking-[0.15em] text-white/50 mt-1">{st}</div></div>)}</div>
       {hp.map((d) => <Row key={d.id} a={d.site} sub={sname[d.solution_id]} b={d.status} />)}</div> },
@@ -62,7 +62,7 @@ export default function Presentation() {
         <button onClick={exit} className="h-10 w-10 rounded-full border border-white/15 grid place-items-center hover:border-[#FF5A00]" data-testid="presentation-exit-button"><X className="h-4 w-4" /></button>
       </div>
       <AnimatePresence mode="wait">
-        <motion.div key={i} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -30 }} transition={{ duration: 0.45 }} className="absolute inset-0 flex flex-col justify-start px-12 xl:px-24 pt-32 pb-28 overflow-hidden">
+        <motion.div key={i} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -30 }} transition={{ duration: 0.45 }} className="absolute inset-0 flex flex-col justify-start px-12 xl:px-24 pt-32 pb-24 overflow-hidden">
           <div className="text-[#FF5A00] text-sm uppercase tracking-[0.25em] mb-3 shrink-0">{String(i + 1).padStart(2, "0")} / {String(slides.length).padStart(2, "0")}</div>
           <h1 className="text-3xl xl:text-5xl font-bold mb-8 shrink-0" data-testid="presentation-slide-title">{slides[i].t}</h1>
           <div className="max-w-7xl min-h-0 overflow-y-auto scrollbar-thin pr-2">{slides[i].body}</div>

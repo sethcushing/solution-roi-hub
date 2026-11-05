@@ -1,0 +1,32 @@
+{
+  "summary": "Frontend-only retest of the iteration_3 fixes. 4 of 5 items fully pass. One small clipping issue is left on the presentation. (1) The exit X now works with a real page.mouse.click at 1366x768 and 1920x800: elementFromPoint returns presentation-exit-button and the click returns to '/'. (2) Slide fit: 'Where we're deployed' (4 rows), 'Upcoming milestones' (5 rows, all In Progress first), 'Live & scaling' (4 rows) and 'Opportunities' fit with no hidden scroll at both sizes. The title (top 160) never overlaps the header (bottom 72), and the body never reaches the nav dots. Remaining: at 1366x768, 'Portfolio by area' overflows by 8px (scrollHeight 424 vs clientHeight 416). All 10 Manufacturing items render, but the 10th item 'Demand & Supply Capacity Planning' wraps to 2 lines and its second line ('Planning') is visibly cut at the bottom. At 1920x800 it fits (400/400). Slide 1 big numbers still overflow by about 13px at both sizes (137/124 and 117/104), from the leading-none 5xl/7xl text. Nothing is visibly lost, but the box shows a scroll. (3) The 'Status to Confirm' rename works: 14 solutions carry it, the config has it, the hero badge and the Overview field-lifecycle_status show it in full (scrollWidth == clientWidth) at 1366, 1920 and 390. (4) Payback shows '—' when build cost is empty in intake step 3, the intake review, and the detail Financial tab (both the summary card and the calculator, checked on a record with 10 users / 30 min / 5 per week = $90K net). It shows '1.3 mo' with a $10,000 build cost. (5) Regression: the portfolio card view shows the area sections manufacturing 10, installation 4, enterprise 6, shared 1, other (draft). Intake shows 4 steps, and autosave creates a draft.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Presentation 'Portfolio by area' slide at 1366x768", "issue": "Content overflows by 8px. The 10th Manufacturing item 'Demand & Supply Capacity Planning' wraps to 2 lines and the second line is clipped at the bottom of the overflow-y-auto body (body bottom 656, item bottom 664). The nav dots are at 696, so there is room, but the body max height is limited by pb-28. Fix: use pb-24 (or less) on the slide wrapper, a smaller row (py-0 / leading-tight) below xl, or truncate names to 1 line.", "selector": "[data-testid=presentation-slide-title] + div", "priority": "LOW"},
+      {"component": "Presentation slide 1 big numbers", "issue": "The body has scrollHeight about 13px above clientHeight (1366x768: 137/124; 1920x800: 117/104), caused by the leading-none text-5xl/7xl numbers and the 2-line label 'Live, scaling or piloting'. Nothing is visibly cut, but it is a scrollable box. Also the '4' sits lower than the other numbers because its label wraps to 2 lines at 1366. Use items-end on the grid or a fixed label height.", "selector": "[data-testid=presentation-slide-title] + div", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Presentation 'Portfolio by area'", "issues": ["The Shared Design Framework column header fits on one line while the others wrap to 2, so its first item starts 16px higher than the other columns. Use a fixed header height (min-h) for alignment."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "LOW: Presentation.jsx: fix the 8px overflow on 'Portfolio by area' at 1366x768 (last Manufacturing item's second line is clipped). Reduce pb-28 or row height, or truncate names to 1 line below xl.",
+    "LOW: Presentation.jsx slide 1: remove the about 13px overflow from the leading-none big numbers (add a small padding-bottom or leading-tight) and align the numbers when labels wrap."
+  ],
+  "critical_code_review_comments": [
+    "Presentation.jsx: the header and nav now have z-20 above the slide layer, so the stacking issue is resolved.",
+    "Presentation.jsx: the body uses overflow-y-auto, so any overflow becomes a hidden scroll that nobody sees during a presentation. Consider overflow-visible, or measure and scale content to fit.",
+    "roi.js and calc.py payback now return null when impl is 0, and both are consistent.",
+    "portfolio_v3.rename_unconfirmed is idempotent: an update_many plus a guarded config rewrite, safe to run on every startup."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "skipped (frontend only)", "frontend": "~92% (all requested fixes verified except a small 8px clip on Portfolio by area at 1366x768)"},
+  "seed_data_creation": "Created TEST_Payback QA (SVH-023, id c971ffba-7236-4ab4-8745-5050e4ac274f) through intake autosave. Deleted it by id (GET now returns 404, workflow history is empty). The 21 solutions and draft SVH-022 'Vertiv Logistics Enginer' were not modified. Total is back to 22.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "test_credentials": "Shared password vertiv2026 (from /app/memory/test_credentials.md).",
+  "context_for_next_testing_agent": "To check presentation fit, compare scrollHeight and clientHeight of '[data-testid=presentation-slide-title] + div' per slide (click presentation-dot-N, wait 1.3s for the animation). Test exit with page.mouse.click at the button centre. Payback labels are '.eyebrow' elements with text 'Payback'; the value is the next sibling. Intake autosave creates a real Draft, so delete it by id afterwards. Next code will be SVH-023 again."
+}
