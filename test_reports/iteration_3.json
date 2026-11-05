@@ -1,0 +1,47 @@
+{
+  "summary": "Portfolio v3 tested on both backend and frontend. Backend: regression suite updated from v2 (8 solutions) to v3 (21 solutions); 24/24 pass. Data checks pass: 21 Active solutions SVH-001..021 in list order with the correct portfolio_area, carried-over records (PET sol-002, PCC sol-001 Scaling, BOM Studio sol-018, SOC sol-020, DSCP sol-017, DS9 sol-005 Live · Scaling, IIE sol-003) keep their milestones, RAID and deployments, APEX/Global BOM Command Center is gone, and the user's draft SVH-022 'Vertiv Logistics Enginer' is untouched. Frontend: overview (21 total, sub-label '20 applications + 1 design framework', distribution defaults to Area), portfolio card view with area sections, area filter, grid view, 4-step simplified intake (More collapsibles, 7 basic ROI inputs plus Advanced, Save draft/Submit/More actions, autosave), detail-tab More collapsibles with inline edits that persist, and Manrope/IBM Plex Sans fonts all work. Presentation: 7 slides in the right order, title never overlaps the VERTIV header, and content never overlaps the nav dots at 1920x800 or 1366x768. Arrow keys, dots and prev/next work. Problem: the exit X button cannot be clicked with the mouse (only Escape exits), and some slides clip content at shorter heights.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/solutions/{id}/transition", "issue": "Transitions are permissive: 'return' (Returned for Clarification) is accepted on a Draft that was never submitted. Approve after return-and-resubmit also works. Consider restricting return/reject/approve to 'Submitted for Review'."},
+      {"endpoint": "POST /api/auth/login (rate limit)", "issue": "The lockout is keyed on the client-supplied X-Forwarded-For header (the test triggers 429 with a spoofed IP), so rotating that header bypasses the 5-attempt lockout."},
+      {"endpoint": "data: SVH-005 PET", "issue": "owners.product_owner is 'Jenny Strange (PET Playbook v2 Program)', not 'Seth Cushing'. The migration keeps existing product_owner values. The brief says Lead/builder = Seth Cushing, so confirm whether this is intended."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Presentation exit button", "issue": "Exit X button can't be clicked with the mouse. The animated slide wrapper (motion.div 'absolute inset-0 ... pt-32 pb-28') comes after the header in the DOM and covers it. elementFromPoint at the X returns the slide div, and a real mouse click does nothing. Escape still exits. The bottom nav works only because it is rendered after the slide. Fix: add 'relative z-10' (or z-20) to the header div, or 'pointer-events-none' on the motion.div with 'pointer-events-auto' on its children.", "selector": "[data-testid=presentation-exit-button]", "priority": "HIGH"},
+      {"component": "Presentation slide content clipping", "issue": "There is no overlap, but the content area is overflow-y-auto, so content is hidden below the fold until the presenter scrolls. At 1366x768: 'Portfolio by area' hides the 10th Manufacturing item (Demand & Supply Capacity Planning), 'Where we're deployed' shows 4 of 6 rows, and 'Upcoming milestones' shows 5 of 8 (3 hidden). At 1920x800: deployed (513>448px) and milestones (648>448px) also clip. Slide 1 also overflows by about 17px (the large number's line-height). Reduce rows (slice 5) or tighten row height/font at lg (non-xl) heights.", "selector": "[data-testid=presentation-slide-title] + div", "priority": "MEDIUM"},
+      {"component": "Long lifecycle status 'Developed / Scoped — Status to Confirm'", "issue": "Clipped without a readable ellipsis in the solution hero lifecycle badge ('...Status to Co') and in the Overview 'Lifecycle status' select ('...Status to Cor'). 14 of 21 solutions use this status. Consider a shorter label (e.g. 'Status to Confirm') or wrapping/tooltip.", "selector": "[data-testid=hero-status-select], [data-testid=field-lifecycle_status]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "ROI calculator / intake review", "issues": ["Payback shows '0.0 mo' when build cost is empty (roi.js: net>0 && impl==0 -> 0). It reads as a real number. Show '—' or 'Immediate' instead."]},
+      {"screen": "Presentation 'Upcoming milestones'", "issues": ["Milestones are taken in portfolio order and not sorted by due date, so the first 5 are all PET. Milestone due values are free-text ('10/21', 'End of Oct') and look stale against the current date (Nov 2026)."]},
+      {"screen": "Overview distribution donut", "issues": ["The Installation and Enterprise slices are both grey and Manufacturing/Shared are both orange. Area slices are hard to tell apart."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/backend_test.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "HIGH: Make the presentation exit X clickable (z-index on the header, or pointer-events-none on the slide wrapper) in Presentation.jsx",
+    "MEDIUM: Make presentation slides fit at 1366x768 and 1920x800 without hidden scroll (fewer rows or a smaller row height for deployed/milestones/area lists)",
+    "LOW: Shorten or wrap the long 'Developed / Scoped — Status to Confirm' status in the hero badge and select",
+    "LOW: Payback should show '—' when there is no build cost instead of '0.0 mo'",
+    "LOW: Confirm the PET Lead/builder (currently Jenny Strange) matches the brief",
+    "LOW: Restrict workflow transitions (no return/reject from Draft); don't trust X-Forwarded-For for the login lockout"
+  ],
+  "critical_code_review_comments": [
+    "Presentation.jsx: the header (absolute top-0) is rendered before the absolute inset-0 slide layer with no z-index, so the slide layer intercepts clicks on the header.",
+    "common.jsx Chip did not forward extra props, so data-testid='intake-workflow-state' (and any Chip testid) was dropped. Fixed by the tester ({...rest}).",
+    "lib/roi.js payback: returns 0 when impl is 0, which shows as '0.0 mo'.",
+    "portfolio_v3.py migration deletes all seeded solutions not in the keep list, including child records. It is guarded by the seed_meta flag, so it runs once. It is idempotent per new id, but if a user deletes a new v3 record it will not be recreated (acceptable)."
+  ],
+  "updated_files": ["/app/backend/tests/backend_test.py (updated for portfolio v3: 21 solutions, areas, carry-over, SVH-022 untouched; the sol-001 financials test now restores the original value instead of {})", "/app/frontend/src/components/common.jsx (Chip forwards data-testid/props)"],
+  "success_rate": {"backend": "100% (24/24)", "frontend": "~90% (exit button mouse click fails; slide content clipping)"},
+  "seed_data_creation": "None. Created TEST_Intake QA Draft (SVH-023, id ccf13bfe-...) through the intake UI and deleted it by id (GET now returns 404, workflow history removed). Temporarily edited sol-101 target_users/program/owners.supporting_team and reverted them to snapshot values. A field-level diff against the pre-test snapshot shows no changes except updated_at.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "test_credentials": "Shared password vertiv2026 (from /app/memory/test_credentials.md). Not bcrypt: it is an env shared password compared with hmac.compare_digest. Cookie svh_session is HttpOnly; Secure; SameSite=None. CORS uses an explicit origin with credentials. Lockout returns 429 after 5 failures.",
+  "context_for_next_testing_agent": "Portfolio v3: 21 Active SVH-001..021 (new ones are sol-101..sol-121 minus the reused ids; carried over: sol-002=SVH-005, sol-001=SVH-006, sol-018=SVH-007, sol-020=SVH-009, sol-017=SVH-010, sol-005=SVH-011, sol-003=SVH-015) plus the user's Draft SVH-022 (id 8d69a986-810a-4670-8e5d-fc8fbe279fc0). Never modify SVH-022. The next new code will be SVH-023+. Card sections use testids portfolio-area-{manufacturing|installation|enterprise|shared|other} ('other' holds the draft). More collapsibles are <details> elements: click the 'summary' inside the testid, and use is_visible rather than count. Inline-edit testids: field-{key}, field-{key}-input, field-{key}-save; ownership uses owner-owners-{role}. Presentation exit must be retested with a real mouse click (page.mouse.click), not a forced click.",
+  "rca of the issue": "Presentation exit: in Presentation.jsx the header div (line 59) and the motion.div slide layer (line 64) are both absolutely positioned with no z-index. The slide layer comes later in the DOM, so it stacks above the header and covers the X button. Reproduce: open /present at 1366x768 and click the X; nothing happens. Mitigation: add className 'z-10' to the header container, or 'pointer-events-none' on the motion.div plus 'pointer-events-auto' on the title/body."
+}

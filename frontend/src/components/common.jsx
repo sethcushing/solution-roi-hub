@@ -73,7 +73,7 @@ export const StatusBadge = ({ status, phase }) => (
     <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${STATUS_PHASE[phase] || "bg-slate-400"}`} /><Txt title={status}>{status || "No status"}</Txt>
   </span>
 );
-export const Chip = ({ children, className = "" }) => <span className={`${pill} border-border text-muted-foreground ${className}`}><Txt title={children}>{children}</Txt></span>;
+export const Chip = ({ children, className = "", ...rest }) => <span {...rest} className={`${pill} border-border text-muted-foreground ${className}`}><Txt title={children}>{children}</Txt></span>;
 const HEALTH = { Green: "bg-emerald-500", Amber: "bg-amber-500", Red: "bg-red-500" };
 export const HealthDot = ({ value }) => <span className={`inline-block h-2.5 w-2.5 rounded-full shrink-0 ${HEALTH[value] || "bg-slate-400"}`} title={value || "Not set"} />;
 

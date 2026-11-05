@@ -40,7 +40,7 @@ def compute(f):
     fy_cost = impl + opex
     fy_net = fy_gross - impl - opex
     roi = (fy_net / fy_cost * 100) if fy_cost > 0 else None
-    payback = (impl / (net / 12)) if net > 0 and impl > 0 else (0 if net > 0 else None)
+    payback = (impl / (net / 12)) if net > 0 and impl > 0 else None
     growth = _f(f.get("growth_pct")) / 100
     years, cum = [], 0
     for i in range(3):

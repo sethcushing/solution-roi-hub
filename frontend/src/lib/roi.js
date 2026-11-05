@@ -21,7 +21,7 @@ export function compute(f = {}) {
   const fyCost = impl + opex;
   const fyNet = fyGross - impl - opex;
   const roi = fyCost > 0 ? (fyNet / fyCost) * 100 : null;
-  const payback = net > 0 && impl > 0 ? impl / (net / 12) : net > 0 ? 0 : null;
+  const payback = net > 0 && impl > 0 ? impl / (net / 12) : null;
   const growth = n(f.growth_pct) / 100;
   let cum = 0;
   const years = [0, 1, 2].map((i) => {

@@ -2,7 +2,8 @@ from datetime import datetime, timezone
 
 AREAS = ["Manufacturing & Plant Operations", "Installation & Data Center Operations", "Enterprise Transformation & Governance", "Shared Design Framework"]
 MFG, DC, ENT, FW = AREAS
-UNCONFIRMED = "Developed / Scoped — Status to Confirm"
+UNCONFIRMED = "Status to Confirm"
+OLD_UNCONFIRMED = "Developed / Scoped — Status to Confirm"
 LEAD = "Seth Cushing"
 REQ_ORG = "Vertiv Executive & Plant Leadership"
 CHILD = ["stakeholders", "deployments", "solution_kpis", "kpi_measurements", "benefits", "scenarios", "updates", "opportunities", "workflow_history"]
@@ -31,6 +32,14 @@ APPS = [
     (20, None, "Vertiv Team Travel Tracker", ENT, "Web Application", "Coordinates employee travel, plant visits, PTO, site presence, scheduling conflicts, and leadership visibility.", ["Manual coordination hours"], {}),
     (21, None, "Vertiv Enterprise Design System", FW, "Other", "Reusable industrial glassmorphism styling with Vertiv orange, black, charcoal, gray, and white; Manrope and IBM Plex Sans typography; modern dashboard tiles; responsive layouts; and light/dark themes.", ["Adoption percentage"], {"solution_type": "Design Framework"}),
 ]
+
+
+async def rename_unconfirmed(db):
+    await db.solutions.update_many({"lifecycle_status": OLD_UNCONFIRMED}, {"$set": {"lifecycle_status": UNCONFIRMED}})
+    cfg = await db.config.find_one({"key": "lifecycle_statuses"})
+    if cfg and any(x["name"] == OLD_UNCONFIRMED for x in cfg["items"]):
+        items = [{**x, "name": UNCONFIRMED} if x["name"] == OLD_UNCONFIRMED else x for x in cfg["items"]]
+        await db.config.update_one({"key": "lifecycle_statuses"}, {"$set": {"items": items}})
 
 
 async def apply_portfolio_v3(db, sid, kid, build_solution, S):

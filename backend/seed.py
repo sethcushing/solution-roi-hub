@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 from portfolio_v2 import apply_portfolio_v2, apply_codes_v2
-from portfolio_v3 import apply_portfolio_v3
+from portfolio_v3 import apply_portfolio_v3, rename_unconfirmed
 
 PV = "Pending Validation"
 
@@ -408,3 +408,4 @@ async def run_seed(db):
     await apply_portfolio_v2(db, sid, kid)
     await apply_codes_v2(db, sid)
     await apply_portfolio_v3(db, sid, kid, build_solution, S)
+    await rename_unconfirmed(db)
